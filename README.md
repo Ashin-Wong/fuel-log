@@ -28,7 +28,11 @@
 
 ## 在线体验
 
-启用 GitHub Pages 后访问：`https://H-Xinhong.github.io/fuel-log/`
+Pages 默认未启用，此时下载 `index.html` 双击即可使用。按下面「方法三」开启后，访问地址为：
+
+```
+https://H-Xinhong.github.io/fuel-log/
+```
 
 > 数据存在浏览器本地。第一次打开是空的，点右下角 `+` 开始记；从别处迁移数据请在设置页用「导入备份」。
 
