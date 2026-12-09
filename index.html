@@ -1,0 +1,3432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>加油记录 · 数据分析</title>
+<style>
+:root{
+  --bg:#f5f5f7; --card:#fff; --ink:#1d1d1f; --ink2:#424245; --muted:#86868b; --muted2:#a1a1a6;
+  --line:rgba(0,0,0,.06); --hair:rgba(0,0,0,.045);
+  --amber:#f2670a; --amber-l:#fff2e6; --amber-d:#c25205;
+  --blue:#0a84ff; --red:#d70015; --green:#248a3d; --slate:#6e6e73;
+  --shadow:0 1px 2px rgba(0,0,0,.035);
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  padding-bottom:calc(90px + env(safe-area-inset-bottom));
+  background-image:radial-gradient(90% 320px at 50% -120px,rgba(242,103,10,.10),rgba(242,103,10,0) 70%);
+  background-repeat:no-repeat;
+}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+
+/* ---------- 顶栏 ---------- */
+.hd{position:sticky;top:0;z-index:30;background:rgba(245,245,247,.76);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid var(--line)}
+.hd-in{max-width:900px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hd-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hd-t .a{font-size:22px;font-weight:600;letter-spacing:-.5px;line-height:1.2}
+.hd-t .b{font-size:11px;color:var(--muted);letter-spacing:.3px}
+.pill{font-size:11px;color:var(--amber-d);background:var(--amber-l);border-radius:999px;padding:5px 11px;
+  white-space:nowrap;font-weight:500;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;background:#e8e8ed;border-radius:12px;padding:2px;gap:2px;margin-left:auto;flex:none}
+.tabs .tb{border:none;background:transparent;border-radius:10px;padding:7px 11px;font-size:12px;
+  font-weight:500;color:#5f6065;font-family:inherit;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s;
+  white-space:nowrap;letter-spacing:.2px}
+.tabs .tb.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.10)}
+
+/* ---------- 列表工具条 ---------- */
+.ltool{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border-radius:var(--r-md);
+  border:1px solid var(--line);padding:11px 13px;margin-top:14px}
+.ltool .cbox{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--ink2);cursor:pointer}
+.ltool .cbox input{width:17px;height:17px;accent-color:var(--amber);cursor:pointer}
+.ltool .cnt{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ltool .sp{flex:1;min-width:4px}
+.lbtn{border:1px solid var(--line);background:#fff;border-radius:var(--r-sm);padding:8px 13px;font-size:12.5px;
+  font-weight:500;color:var(--ink2);font-family:inherit;cursor:pointer;white-space:nowrap;transition:.16s}
+.lbtn:active{background:#f5f5f7}
+.lbtn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.lbtn.pri:active{background:#000}
+.lbtn.danger{color:var(--red);border-color:rgba(215,0,21,.16);background:rgba(215,0,21,.04)}
+.lbtn:disabled{opacity:.38;cursor:not-allowed}
+.searchbox{display:flex;align-items:center;gap:9px;background:#fff;border-radius:var(--r-md);
+  border:1px solid var(--line);padding:11px 14px;margin-top:10px}
+.searchbox .ic{font-size:13px;color:var(--muted2)}
+.searchbox input{flex:1;border:none;background:transparent;font-size:14.5px;font-family:inherit;
+  color:var(--ink);outline:none;min-width:0;letter-spacing:.1px}
+.searchbox input::placeholder{color:var(--muted2)}
+.rec-sel{flex:none;width:19px;height:19px;accent-color:var(--amber);margin-right:1px;cursor:pointer}
+.rec.picked{border-color:rgba(242,103,10,.4);background:linear-gradient(180deg,#fffdfa,#fff)}
+.golist{width:100%;border:none;background:#fff;border-radius:var(--r-md);border:1px solid var(--line);
+  padding:15px;font-size:13px;font-weight:500;color:var(--ink2);font-family:inherit;cursor:pointer;margin-top:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;transition:.16s;text-align:left}
+.golist:active{background:#fafafa}
+.golist:after{content:"›";color:var(--muted2);font-size:16px;font-weight:400}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow);border:1px solid var(--line);
+  margin-top:12px;overflow:hidden}
+.card-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:16px 18px 0}
+.card-hd .t{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:-.1px}
+.card-hd .s{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ---------- 总览 ---------- */
+.hero{padding:24px 22px 20px;background:radial-gradient(120% 130% at 50% -30%,#2e2e31 0%,#171719 62%,#101011 100%);
+  border-color:rgba(255,255,255,.06);color:#fff}
+.hero-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hero .lab{font-size:11px;color:rgba(255,255,255,.52);margin-bottom:6px;letter-spacing:.4px}
+.hero .big{font-size:46px;font-weight:600;letter-spacing:-1.6px;line-height:1.02;
+  font-variant-numeric:tabular-nums;color:#fff}
+.hero .big .u{font-size:13px;font-weight:500;color:rgba(255,255,255,.58);margin-left:4px;letter-spacing:0}
+.hero-r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.hero-r .v{font-size:20px;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:#fff}
+.hero-r .k{font-size:10.5px;color:rgba(255,255,255,.5)}
+.hero-split{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;margin-top:20px;padding-top:16px;
+  border-top:1px solid rgba(255,255,255,.12)}
+.hero-split .it{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hero-split .it .k{font-size:10.5px;color:rgba(255,255,255,.5);white-space:nowrap}
+.hero-split .it .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.4px;color:#fff}
+.hero-split .it .v .u{font-size:10.5px;color:rgba(255,255,255,.5);font-weight:500;margin-left:2px;letter-spacing:0}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hair)}
+.kpis .k{background:#fff;padding:15px 17px;display:flex;flex-direction:column;gap:4px}
+.kpis .k .n{font-size:10.5px;color:var(--muted);letter-spacing:.2px}
+.kpis .k .v{font-size:17px;font-weight:600;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.kpis .k .v .u{font-size:10.5px;color:var(--muted);font-weight:500;margin-left:2px;letter-spacing:0}
+
+/* ---------- 调价条 ---------- */
+.price{display:flex;align-items:center;gap:9px;padding:14px 18px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap}
+.price .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);flex:none;
+  box-shadow:0 0 0 3px rgba(242,103,10,.12)}
+.price .st{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.price .m{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.price .up{color:var(--red)} .price .down{color:var(--green)} .price .flat{color:var(--slate)}
+
+/* ---------- 图表 ---------- */
+.chart-card{padding:0 0 14px}
+.chart-box{padding:10px 14px 0}
+.cv{position:relative;width:100%;height:176px;display:block}
+.cv.tall{height:200px}
+.chart-tip{display:flex;gap:14px;padding:6px 18px 0;font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+.chart-tip .lg{display:inline-flex;align-items:center;gap:5px}
+.chart-tip .sw{width:9px;height:9px;border-radius:2px;display:inline-block}
+.chart-tip .sw-rb{background:linear-gradient(90deg,#ffe0c4,#ffa25e,#ef6100)}
+.chart-tip .sw-rbb{background:linear-gradient(90deg,#d8e9ff,#74b0ff,#0060c0)}
+.charts-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.charts-2 .card{margin-top:0}
+@media (max-width:760px){ .charts-2{grid-template-columns:1fr;gap:10px} }
+
+/* ---------- 分析 ---------- */
+.ins{padding:4px 18px 16px}
+.ins-sum{font-size:13px;color:var(--ink2);line-height:1.7;padding:14px 15px;background:#fbfbfd;border-radius:var(--r-md);
+  border-left:2px solid var(--amber);margin:12px 0 6px;letter-spacing:.1px}
+.ins-item{display:flex;gap:11px;padding:14px 0;border-bottom:1px solid var(--hair);align-items:flex-start}
+.ins-item:last-child{border-bottom:none}
+.ins-item .bar{width:2px;border-radius:2px;align-self:stretch;flex:none;margin-top:2px;opacity:.85}
+.ins-item .bd{flex:1;min-width:0}
+.ins-item .ti{font-size:13px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;letter-spacing:-.1px}
+.ins-item .tx{font-size:12.5px;color:var(--ink2);line-height:1.65}
+.ins-item .tx b{color:var(--ink);font-weight:600}
+.tagx{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:#f2f2f5;color:var(--slate);letter-spacing:.2px}
+.copy-btn{width:calc(100% - 36px);margin:8px 18px 16px;border:1px dashed rgba(0,0,0,.12);background:#fbfbfd;
+  border-radius:var(--r-md);padding:12px;font-size:12px;color:var(--ink2);font-family:inherit;font-weight:500;cursor:pointer}
+.copy-btn:active{background:#f5f5f7}
+
+/* ---------- 记录 ---------- */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 10px}
+.sec .t{font-size:12px;font-weight:600;color:var(--ink2);letter-spacing:.6px}
+.sec .c{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rec{background:#fff;border-radius:var(--r-md);border:1px solid var(--line);margin-bottom:8px;overflow:hidden;
+  transition:border-color .18s}
+.rec-h{display:flex;align-items:center;gap:13px;padding:14px 16px;cursor:pointer}
+.rec-day{flex:none;width:auto;min-width:40px;height:auto;border-radius:0;background:transparent;border:none;
+  border-right:1px solid var(--hair);padding-right:13px;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+.rec-day .mm{font-size:10.5px;line-height:1;color:var(--muted);font-weight:500;letter-spacing:.6px}
+.rec-day .dd{font-size:21px;font-weight:600;line-height:1.15;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.yr{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1px}
+.yr em{flex:none;width:2px;height:10px;border-radius:2px;background:var(--amber);font-style:normal}
+.yr span{color:var(--muted)}
+.yr:after{content:"";flex:1;height:1px;background:var(--hair)}
+.rec-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rec-l1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rec-l1 .lit{font-size:16.5px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.rec-l1 .amt{font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.rec-l2{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5}
+.rec-l2 .sep{margin:0 5px;color:rgba(0,0,0,.12)}
+.spark{flex:none;width:52px;height:22px;opacity:.6}
+.chev{flex:none;font-size:11px;color:var(--muted2);transition:.2s}
+.rec.open .chev{transform:rotate(180deg)}
+.rec.open{border-color:rgba(0,0,0,.1)}
+.rec-b{display:none;padding:14px 16px 16px;border-top:1px solid var(--hair);background:#fcfcfd}
+.rec.open .rec-b{display:block}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin-bottom:12px}
+.kv .k{font-size:10px;color:var(--muted);display:block;letter-spacing:.3px}
+.kv .v{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.rec-b .acts{display:flex;gap:8px}
+.empty{background:#fff;border-radius:var(--r-md);border:1px solid var(--line);padding:34px 20px;
+  text-align:center;color:var(--muted);font-size:13px}
+
+/* ---------- 按钮 ---------- */
+.btn{appearance:none;border:none;border-radius:var(--r-sm);padding:11px 12px;font-size:13px;font-weight:500;
+  font-family:inherit;cursor:pointer;transition:.16s;flex:1;letter-spacing:.2px}
+.btn.ghost{background:#f2f2f5;color:var(--ink2)}
+.btn.ghost:active{background:#e8e8ed}
+.btn.warn{background:rgba(215,0,21,.06);color:var(--red)}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.pri:active{background:#000}
+.fab{position:fixed;right:max(20px,calc(50% - 450px + 20px));bottom:calc(22px + env(safe-area-inset-bottom));
+  width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,#ff8a3c,#ef6100);color:#fff;border:none;
+  font-size:27px;font-weight:300;line-height:1;
+  box-shadow:0 10px 26px rgba(239,97,0,.34),0 2px 6px rgba(0,0,0,.08);cursor:pointer;z-index:40;
+  display:flex;align-items:center;justify-content:center;transition:transform .16s}
+.fab:active{transform:scale(.93)}
+
+/* ---------- 弹层 ---------- */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:50;opacity:0;pointer-events:none;
+  transition:.24s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:#fff;border-radius:24px 24px 0 0;
+  padding:0 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(102%);
+  transition:transform .3s cubic-bezier(.32,.72,0,1);max-height:90vh;overflow-y:auto;max-width:560px;margin:0 auto;
+  box-shadow:0 -8px 40px rgba(0,0,0,.12)}
+.sheet.on{transform:translateY(0)}
+.grab{width:38px;height:4px;background:#e5e5ea;border-radius:2px;margin:9px auto 0}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:16px 0 18px}
+.sheet-h .t{font-size:17px;font-weight:600;letter-spacing:-.3px}
+.sheet-h .x{border:none;background:#f2f2f5;width:30px;height:30px;border-radius:50%;font-size:14px;color:var(--muted);cursor:pointer}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px;letter-spacing:.4px}
+.field input,.field textarea{width:100%;border:1px solid transparent;background:#f5f5f7;border-radius:12px;
+  padding:12px 13px;font-size:15px;font-family:inherit;color:var(--ink);outline:none;transition:.16s;-webkit-appearance:none;
+  letter-spacing:-.1px}
+.field input:focus,.field textarea:focus{border-color:rgba(242,103,10,.55);background:#fff;
+  box-shadow:0 0 0 3px rgba(242,103,10,.10)}
+.field .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+
+/* ---------- 分段选择 ---------- */
+.seg{display:flex;background:#f2f2f5;border-radius:var(--r-sm);padding:3px;gap:3px}
+.seg span{flex:1;text-align:center;padding:9px 4px;border-radius:8px;font-size:13px;font-weight:500;color:#5f6065;
+  cursor:pointer;transition:.16s;user-select:none}
+.seg span.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.09)}
+
+/* ---------- 油量滑杆 ---------- */
+.range-row{display:flex;align-items:center;gap:14px}
+.range-row input[type=range]{flex:1;height:32px;-webkit-appearance:none;appearance:none;background:transparent}
+.range-row input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;
+  background:linear-gradient(90deg,#ff8a3c var(--p,35%),#ebebef var(--p,35%))}
+.range-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:#fff;border:none;margin-top:-9px;box-shadow:0 1px 5px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.04)}
+.range-row .pv{min-width:50px;text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+
+/* ---------- 自动计算区 ---------- */
+.auto{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;background:#fbfbfd;border:1px solid var(--hair);
+  border-radius:var(--r-md);padding:14px;margin-bottom:16px}
+.auto .a{display:flex;flex-direction:column;gap:3px;min-width:0}
+.auto .a .k{font-size:10px;color:var(--muted);white-space:nowrap;letter-spacing:.3px}
+.auto .a .v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;letter-spacing:-.3px}
+.auto .a .v.bad{color:var(--red)}
+.auto .a .v.amber{color:var(--amber)}
+
+/* ---------- 记录标签 ---------- */
+.tag{font-size:9.5px;font-weight:600;border-radius:999px;padding:2px 7px;background:#f2f2f5;color:#6e6e73;letter-spacing:.2px}
+.tag.ok{background:rgba(36,138,61,.09);color:#1c7a33}
+.tag.low{background:rgba(242,103,10,.10);color:#c25205}
+.rec-l1 .tag{margin-left:2px;transform:translateY(-1px)}
+.rec-note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+.submit{width:100%;border:none;background:var(--ink);color:#fff;border-radius:var(--r-md);padding:15px;
+  font-size:15px;font-weight:500;font-family:inherit;margin-top:6px;cursor:pointer;letter-spacing:.3px;transition:.16s}
+.submit:active{background:#000}
+.err{color:var(--red);font-size:12px;margin:-4px 0 10px;display:none}
+.err.on{display:block}
+
+/* ---------- 更多信息（折叠） ---------- */
+.more{margin:2px 0 16px;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:#fbfbfd}
+.more-t{width:100%;border:none;background:transparent;text-align:left;padding:13px 14px;
+  font-size:12.5px;color:var(--ink2);font-weight:500;font-family:inherit;cursor:pointer;display:flex;
+  align-items:center;justify-content:space-between;gap:8px;letter-spacing:.2px}
+.more-t .ar{color:var(--muted2);font-size:11px;transition:.2s}
+.more.on .more-t .ar{transform:rotate(180deg)}
+.more-b{display:none;padding:0 14px 14px}
+.more.on .more-b{display:block}
+.more .field{margin-bottom:11px}
+.more .field:last-child{margin-bottom:0}
+.field select{width:100%;border:1px solid transparent;background:#f5f5f7;border-radius:12px;
+  padding:12px 13px;font-size:15px;font-family:inherit;color:var(--ink);outline:none;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2386868b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center}
+.field select:focus{border-color:rgba(242,103,10,.55);box-shadow:0 0 0 3px rgba(242,103,10,.10)}
+.file-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;
+  border-radius:var(--r-sm);padding:9px 13px;font-size:12.5px;color:var(--ink2);cursor:pointer;font-weight:500}
+.file-btn:active{background:#f5f5f7}
+#fPhoto{display:none}
+.thumb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumb .ph{position:relative;width:66px;height:66px;border-radius:10px;overflow:hidden;background:#f2f2f5;
+  border:1px solid var(--hair)}
+.thumb .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph .del{position:absolute;top:3px;right:3px;width:19px;height:19px;border-radius:50%;
+  background:rgba(0,0,0,.62);color:#fff;font-size:10px;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;line-height:1}
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.94);display:none;
+  align-items:center;justify-content:center;padding:20px}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+
+/* ---------- 设置 ---------- */
+.setrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);
+  padding:14px 18px;border-top:1px solid var(--hair)}
+.setrow:first-child{border-top:none}
+.setrow input{width:66px;border:1px solid transparent;background:#f5f5f7;border-radius:10px;
+  padding:7px 9px;font-size:13px;text-align:center;font-family:inherit;color:var(--ink);outline:none}
+.setrow input:focus{border-color:rgba(242,103,10,.55);background:#fff}
+.setrow select{border:1px solid transparent;background:#f5f5f7;border-radius:10px;padding:7px 9px;
+  font-size:12.5px;font-family:inherit;color:var(--ink);outline:none}
+.setrow .btn-mini{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--ink2);
+  border-radius:var(--r-sm);padding:7px 12px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer}
+.storage{font-size:11px;color:var(--muted2);padding:0 18px 14px;margin-top:10px;line-height:1.55}
+.setrow .u2{color:var(--muted2);font-size:11px}
+.setrow.sw{justify-content:space-between}
+.setrow.sw > span{font-size:13px;color:var(--ink);font-weight:500}
+.tgl{position:relative;display:inline-flex;flex:none;cursor:pointer}
+.tgl input{position:absolute;opacity:0;width:0;height:0}
+.tgl .sl{width:46px;height:27px;border-radius:999px;background:#e5e5ea;transition:.2s;position:relative;display:block}
+.tgl .sl:after{content:"";position:absolute;left:2px;top:2px;width:23px;height:23px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.tgl input:checked + .sl{background:var(--amber)}
+.tgl input:checked + .sl:after{transform:translateX(19px)}
+.btn-save{margin:14px 18px 0;width:calc(100% - 36px);border:none;background:var(--ink);color:#fff;
+  border-radius:var(--r-md);padding:12px;font-size:13.5px;font-weight:500;font-family:inherit;cursor:pointer;letter-spacing:.2px}
+.hint2{font-size:11px;color:var(--muted2);padding:4px 18px 16px;line-height:1.6}
+.acts2{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;padding:15px 18px}
+.acts2 .lbtn{padding:12px 8px;font-size:12.5px}
+
+.foot{margin:26px 2px 0;font-size:11px;color:var(--muted2);line-height:1.8}
+.foot .acts{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
+.foot .acts span{color:var(--blue);cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  background:rgba(29,29,31,.94);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:88vw;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 时间筛选 ---------- */
+.filters{display:flex;gap:6px;margin-top:14px;overflow-x:auto;padding:0 1px 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .fc{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;
+  padding:8px 14px;font-size:12px;font-weight:500;color:var(--ink2);cursor:pointer;
+  transition:.16s;white-space:nowrap;font-family:inherit;letter-spacing:.2px}
+.filters .fc.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---------- 下次加油预测 ---------- */
+.fc-box{display:flex;align-items:center;gap:13px;padding:15px 18px;border-top:1px solid var(--hair);flex-wrap:wrap}
+.fc-box .ic{width:34px;height:34px;border-radius:10px;background:var(--amber-l);display:flex;
+  align-items:center;justify-content:center;font-size:16px;flex:none}
+.fc-box .tx{flex:1;min-width:150px;font-size:12.5px;color:var(--ink2);line-height:1.65}
+.fc-box .tx b{font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.fc-box .tx .g{color:var(--muted);font-size:11.5px}
+
+/* ---------- 月度汇总表 ---------- */
+.tbl-wrap{overflow-x:auto;padding:4px 8px 12px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+.tbl th{font-size:10.5px;color:var(--muted);font-weight:500;text-align:right;
+  padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.3px}
+.tbl td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--hair);
+  font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2)}
+.tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--ink);font-weight:500}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tr.tot td{font-weight:600;color:var(--ink);background:#fbfbfd}
+
+/* ---------- 图表悬浮提示 ---------- */
+.cv{cursor:crosshair;touch-action:pan-y}
+.ctip{position:fixed;z-index:70;pointer-events:none;opacity:0;transform:translateY(3px);
+  transition:opacity .14s,transform .14s;background:rgba(29,29,31,.94);color:#fff;
+  border-radius:11px;padding:8px 11px;font-size:11.5px;line-height:1.5;white-space:nowrap;
+  box-shadow:0 8px 24px rgba(0,0,0,.24);font-variant-numeric:tabular-nums;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ctip.on{opacity:1;transform:translateY(0)}
+.ctip b{display:block;font-size:10px;color:rgba(255,255,255,.55);font-weight:500;margin-bottom:3px;letter-spacing:.4px}
+.ctip .r{display:flex;align-items:center;gap:6px}
+.ctip .r .sw{width:7px;height:7px;border-radius:2px;flex:none}
+.ctip .r .vv{font-size:13px;font-weight:600;margin-left:auto;padding-left:12px}
+
+/* ---------- 打印 ---------- */
+
+/* 智能识别导入 */
+.smart-tip{display:flex;gap:8px;align-items:flex-start;background:#f7f7f9;border-radius:12px;
+  padding:11px 13px;font-size:12px;line-height:1.65;color:#6e6e73;margin-top:10px}
+.smart-tip b{color:#1d1d1f;font-weight:600}
+.smart-bar{display:flex;gap:9px;margin-top:12px}
+.smart-bar .go{flex:1;border:none;border-radius:12px;background:#1d1d1f;color:#fff;
+  font-family:inherit;font-size:15px;font-weight:600;padding:12px;cursor:pointer}
+.smart-bar .go:disabled{opacity:.35;cursor:not-allowed}
+.smart-bar .eg{border:1px solid rgba(0,0,0,.08);background:#fff;color:#1d1d1f;border-radius:12px;
+  padding:0 14px;font-family:inherit;font-size:13px;cursor:pointer}
+.smart-sum{margin:12px 0 2px;font-size:12.5px;color:#6e6e73}
+.smart-sum b{color:#f2670a}
+.smart-list{border:1px solid rgba(0,0,0,.06);border-radius:14px;overflow:hidden;margin-top:8px}
+.srow{display:grid;grid-template-columns:17px 1fr;column-gap:9px;row-gap:7px;
+  padding:11px;background:#fff;border-top:1px solid rgba(0,0,0,.05);font-size:12.5px}
+.sline{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.srow .cb{grid-row:1/3;align-self:start;margin-top:7px}
+.srow:first-child{border-top:none}
+.srow.pick{background:#fffaf5}
+.srow input[type=checkbox]{width:17px;height:17px;accent-color:#f2670a;flex:none}
+.srow input[type=date]{width:126px;border:none;background:#f5f5f7;border-radius:9px;padding:6px 7px;
+  font-family:inherit;font-size:12.5px;color:#1d1d1f}
+.srow input[type=number]{width:74px;border:none;background:#f5f5f7;border-radius:9px;padding:6px 7px;
+  font-family:inherit;font-size:12.5px;color:#1d1d1f}
+.srow input.bad{background:#fff1f0;box-shadow:inset 0 0 0 1px rgba(242,103,10,.4)}
+.srow .tag{font-size:11px;color:#6e6e73;background:#f2f2f5;border-radius:6px;padding:3px 6px;white-space:nowrap}
+.srow .tag.ok{background:#eaf7ee;color:#1a7f45}
+.srow .tag.low{background:#fff2e8;color:#c24900}
+.srow .del{margin-left:auto;color:#a1a1a6;cursor:pointer;font-size:15px;flex:none}
+
+/* ---------- 记账（用车费用） ---------- */
+.hero2{background:linear-gradient(135deg,#1d1d1f,#3a3a3c 58%,#262628);color:#fff;border:none;
+  padding:19px 18px 17px;border-radius:var(--r-md)}
+.hero2 .lab{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.4px}
+.hero2 .big{font-size:36px;font-weight:600;letter-spacing:-1.4px;margin-top:5px;
+  font-variant-numeric:tabular-nums;line-height:1.05}
+.hero2 .xsub{font-size:11.5px;color:rgba(255,255,255,.5);margin-top:10px;line-height:1.68}
+.xchips{display:flex;gap:6px;flex-wrap:wrap;padding:0}
+.xchips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;
+  font-family:inherit;font-size:12.5px;color:#5f6065;cursor:pointer}
+.xchips button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.xcats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--hair);border-radius:var(--r-md);overflow:hidden}
+.xcat{padding:13px 15px;background:#fff;display:flex;flex-direction:column;gap:5px;cursor:pointer;
+  border:none;text-align:left;font-family:inherit;width:100%}
+.xcat.on{background:#fbfbfd;box-shadow:inset 0 0 0 1px rgba(242,103,10,.25)}
+.xcat .r1{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.xcat .r1 b{color:var(--ink);font-weight:600;font-size:12.5px}
+.xcat .r1 i{font-style:normal;font-size:11px;color:#c7c7cc;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.xcats .xcat:last-child:nth-child(odd){grid-column:1/-1}
+#mixCard .kpis{grid-template-columns:repeat(3,1fr)}
+.xlist .xr .ic{font-size:12px;color:#8a4a00;font-weight:600;background:#fff8f1}
+.xcat .am{font-size:20px;font-weight:600;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.xcat .am i{font-size:11px;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0;font-style:normal}
+.xcat .bar{height:3px;border-radius:2px;background:#f2f2f5;overflow:hidden}
+.xcat .bar u{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#ffd9b8,#f2670a)}
+.xlist .xr{display:flex;align-items:center;gap:10px;padding:12px 15px;border-top:1px solid var(--hair)}
+.xlist .xr:first-child{border-top:none}
+.xlist .xr .d{width:52px;flex:none;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.xlist .xr .ic{width:27px;height:27px;border-radius:9px;background:#f5f5f7;display:flex;align-items:center;
+  justify-content:center;font-size:13px;flex:none}
+.xlist .xr .nm{flex:1;min-width:0}
+.xlist .xr .nm b{font-size:13px;font-weight:500}
+.xlist .xr .nm span{display:block;font-size:11px;color:var(--muted);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xlist .xr .am{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.xlist .xr .del{color:#c7c7cc;font-size:15px;padding:2px 0 2px 6px;cursor:pointer;flex:none}
+.xlist .xempty{padding:26px 18px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
+.rm{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border-radius:var(--r-md);
+  background:#fff8f1;border:1px solid rgba(242,103,10,.16);margin-bottom:9px}
+.rm.bad{background:#fff1f0;border-color:rgba(215,0,21,.18)}
+.rm .ic{font-size:15px;line-height:1.35}
+.rm .tx{font-size:12.5px;color:#8a4a00;line-height:1.6}
+.rm.bad .tx{color:#a00016}
+.rm .tx b{display:block;font-size:13px;font-weight:600;margin-bottom:1px}
+.fabmenu{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:31;
+  display:flex;flex-direction:column;gap:9px;opacity:0;pointer-events:none;transform:translateY(12px);
+  transition:opacity .2s,transform .2s}
+.fabmenu.on{opacity:1;pointer-events:auto;transform:none}
+.fabmenu button{border:none;border-radius:14px;background:#1d1d1f;color:#fff;font-family:inherit;
+  font-size:13.5px;font-weight:600;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer;
+  white-space:nowrap}
+.fabmenu button.alt{background:#fff;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+
+@media print{
+  .hd,.fab,.filters,.copy-btn,.mask,.sheet,.toast,.chev,.rec-b .acts,.foot .acts{display:none!important}
+  body{background:#fff;padding:0;font-size:12px}
+  .card{box-shadow:none;border:1px solid #e5e5ea;break-inside:avoid;margin-top:8px}
+  .hero{background:#fff;color:#000;border:1px solid #e5e5ea}
+  .rec-b{display:block!important;border-top:none}
+  .rec{box-shadow:none;border:1px solid #eee;break-inside:avoid}
+  .charts-2{grid-template-columns:1fr 1fr}
+  a[href]:after{content:""}
+  .tabs,.ltool,.searchbox,.golist,.rec-sel,.fab,.acts2{display:none!important}
+  .rec-h{padding-left:0}
+}
+@media(max-width:760px){
+  .hd-in{padding:calc(12px + env(safe-area-inset-top)) 14px 0;gap:6px}
+  .tabs{flex:1 1 100%;margin:4px 0 10px;justify-content:space-between;background:#e8e8ed}
+  .tabs .tb{flex:1;padding:8px 4px;font-size:12px;text-align:center;border-radius:9px}
+  .hd-t .a{font-size:19px}
+  .pill{font-size:10.5px;padding:4px 9px}
+  .wrap{padding:0 12px 110px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpis .k{padding:13px 14px}
+  .hero{padding:20px 18px 18px}
+  .hero .big{font-size:38px;letter-spacing:-1.3px}
+  .hero-split{grid-template-columns:1fr 1fr;gap:14px 10px;margin-top:18px}
+  .setrow{padding:13px 16px}
+  .setrow input{width:60px}
+  .charts-2{gap:10px}
+  .chart-box{height:auto}
+  .cv{height:154px}
+  .cv.tall{height:180px}
+  .ltool{gap:6px;padding:10px}
+  .lbtn{padding:8px 10px;font-size:12px}
+  .acts2 .lbtn{padding:13px 6px}
+  .foot{margin:20px 2px 0}
+}
+@media(max-width:400px){
+  .hd-t .b{display:none}
+  .tabs .tb{font-size:11.5px}
+  .hero .big{font-size:34px}
+  .rec-h{padding:12px 13px;gap:11px}
+  .rec-day{min-width:36px;padding-right:11px}
+  .rec-day .dd{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="hd-in">
+    <div class="hd-t">
+      <span class="a">加油记录</span>
+      <span class="b" id="hdSub">92# 汽油 · 茂名</span>
+    </div>
+    <div class="tabs" id="viewTabs">
+      <button class="tb on" data-view="main" type="button">概览</button>
+      <button class="tb" data-view="cost" type="button">记账</button>
+      <button class="tb" data-view="stats" type="button">统计</button>
+      <button class="tb" data-view="list" type="button">列表</button>
+      <button class="tb" data-view="settings" type="button">设置</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== 视图：概览（只留支出与核心图表） ===== -->
+  <div id="viewMain">
+
+    <section class="card hero">
+      <div class="hero-top">
+        <div>
+          <div class="lab">累计油费支出</div>
+          <div class="big">¥<span id="hAmt">0</span></div>
+        </div>
+        <div class="hero-r">
+          <span class="v" id="hDay">—</span>
+          <span class="k">统计天数</span>
+        </div>
+      </div>
+      <div class="hero-split">
+        <div class="it"><span class="k">总行驶</span><span class="v"><span id="hDist">0</span><span class="u">km</span></span></div>
+        <div class="it"><span class="k">平均油耗</span><span class="v"><span id="hCons">—</span><span class="u">L/100km</span></span></div>
+        <div class="it"><span class="k">每公里</span><span class="v">¥<span id="hKm">—</span></span></div>
+        <div class="it"><span class="k">加油次数</span><span class="v"><span id="hCnt">0</span><span class="u">次</span></span></div>
+      </div>
+    </section>
+
+    <!-- 调价细条 -->
+    <section class="card" id="priceCard" style="margin-top:12px">
+      <div class="price">
+        <span class="dot"></span>
+        <span>下次调价 <b class="st" id="pDate">—</b></span>
+        <span class="m" id="pInfo">—</span>
+      </div>
+      <div class="fc-box" id="forecastBox" style="display:none">
+        <span class="ic">⛽</span>
+        <span class="tx" id="forecastTx"></span>
+      </div>
+    </section>
+
+    <div id="remindMain" style="margin-top:12px"></div>
+
+    <section class="card" id="mixCard" style="margin-top:12px">
+      <div class="kpis">
+        <div class="k"><span class="n">全成本 ¥/km</span><span class="v">¥<span id="mKm">—</span></span></div>
+        <div class="k"><span class="n">非油费累计</span><span class="v">¥<span id="mOther">0</span></span></div>
+        <div class="k"><span class="n">今年总花费</span><span class="v">¥<span id="mYear">0</span></span></div>
+      </div>
+    </section>
+
+    <div class="sec"><span class="t">最近走势</span><span class="c">横轴为加油时间 · 悬停看数值</span></div>
+
+    <div class="charts-2">
+      <section class="card chart-card">
+        <div class="card-hd"><span class="t">实付单价走势</span><span class="s" id="priceSp"></span></div>
+        <div class="chart-box"><canvas class="cv" id="cvPrice"></canvas></div>
+        <div class="chart-tip">
+          <span class="lg"><span class="sw" style="background:#0a84ff"></span>元/L（实付 ÷ 加油量）</span>
+        </div>
+      </section>
+      <section class="card chart-card">
+        <div class="card-hd"><span class="t">月度油费</span><span class="s" id="monSp"></span></div>
+        <div class="chart-box"><canvas class="cv" id="cvMon"></canvas></div>
+        <div class="chart-tip"><span class="lg"><span class="sw sw-rb"></span>当月实付合计（元）</span></div>
+      </section>
+    </div>
+
+    <button class="golist" id="goStats">完整统计 · 油耗 / 油箱 / 月度表 / 智能分析 →</button>
+    <button class="golist" id="goList">加油列表 · 批量选择与导出 →</button>
+  </div>
+
+  <!-- ===== 视图：统计（大数据与表格） ===== -->
+  <div id="viewStats" style="display:none">
+
+    <div class="filters" id="filters">
+      <button class="fc on" data-f="all">全部</button>
+      <button class="fc" data-f="90">近 90 天</button>
+      <button class="fc" data-f="180">近 180 天</button>
+      <button class="fc" data-f="year">今年</button>
+      <button class="fc" data-f="curMonth">本月</button>
+    </div>
+
+    <section class="card">
+      <div class="kpis">
+        <div class="k"><span class="n">总加油量</span><span class="v"><span id="kLit">—</span><span class="u">L</span></span></div>
+        <div class="k"><span class="n">平均单价（实付）</span><span class="v"><span id="kPrice">—</span><span class="u">元/L</span></span></div>
+        <div class="k"><span class="n">当前油箱</span><span class="v"><span id="kTank">—</span><span class="u">L</span></span></div>
+        <div class="k"><span class="n">平均每次</span><span class="v">¥<span id="kPer">—</span></span></div>
+        <div class="k"><span class="n">平均间隔</span><span class="v"><span id="kGap">—</span><span class="u">天</span></span></div>
+        <div class="k"><span class="n">单次里程</span><span class="v"><span id="kSeg">—</span><span class="u">km</span></span></div>
+      </div>
+    </section>
+
+    <div class="sec"><span class="t">油耗与里程</span><span class="c">跟随上方筛选</span></div>
+
+    <div class="charts-2">
+      <section class="card chart-card">
+        <div class="card-hd"><span class="t">每次油耗</span><span class="s" id="consSp"></span></div>
+        <div class="chart-box"><canvas class="cv" id="cvCons"></canvas></div>
+        <div class="chart-tip"><span class="lg"><span class="sw" style="background:#bf5af2"></span>L/100km，虚线为均值</span></div>
+      </section>
+      <section class="card chart-card">
+        <div class="card-hd"><span class="t">每次加完后的油箱</span><span class="s" id="tankSp"></span></div>
+        <div class="chart-box"><canvas class="cv" id="cvTank"></canvas></div>
+        <div class="chart-tip"><span class="lg"><span class="sw" style="background:#30b0c7"></span>估算油量（L · 按油箱容积）</span></div>
+      </section>
+    </div>
+
+    <section class="card chart-card" style="margin-top:12px">
+      <div class="card-hd"><span class="t">累计油费 / 累计里程</span><span class="s">单位：元 · km</span></div>
+      <div class="chart-box"><canvas class="cv tall" id="cvCum"></canvas></div>
+      <div class="chart-tip">
+        <span class="lg"><span class="sw" style="background:#0a84ff"></span>累计油费（左轴）</span>
+        <span class="lg"><span class="sw" style="background:#bf5af2"></span>累计里程（右轴）</span>
+      </div>
+    </section>
+
+    <section class="card chart-card" style="margin-top:12px">
+      <div class="card-hd"><span class="t">单价分布</span><span class="s" id="histSp"></span></div>
+      <div class="chart-box"><canvas class="cv" id="cvHist"></canvas></div>
+      <div class="chart-tip"><span class="lg"><span class="sw sw-rbb"></span>各价位区间出现的次数</span></div>
+    </section>
+
+    <div class="sec"><span class="t">月度汇总</span><span class="c" id="monSub">跟随上方筛选</span></div>
+    <section class="card">
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>月份</th><th>次数</th><th>加油量 L</th><th>金额 ¥</th><th>里程 km</th><th>油耗 L/100km</th><th>均价 元/L</th>
+          </tr></thead>
+          <tbody id="monBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="sec"><span class="t">智能分析</span><span class="c">本地规则引擎 · 不上传</span></div>
+    <section class="card">
+      <div class="ins" id="insBox"></div>
+      <button class="copy-btn" id="copyBrief">复制数据摘要，交给豆包做深度分析</button>
+    </section>
+  </div>
+
+  <!-- ===== 视图：加油列表 ===== -->
+  <div id="viewList" style="display:none">
+    <div class="ltool">
+      <label class="cbox"><input type="checkbox" id="selAll"><span>全选</span></label>
+      <span class="cnt" id="selCnt">已选 0 条</span>
+      <span class="sp"></span>
+      <button class="lbtn pri" id="expSel" disabled>导出选中</button>
+      <button class="lbtn" id="expAll">一键导出全部</button>
+      <button class="lbtn danger" id="delSel" disabled>删除选中</button>
+    </div>
+    <div class="searchbox">
+      <span class="ic">🔍</span>
+      <input type="text" id="listSearch" placeholder="搜日期、加油站、备注、里程…">
+    </div>
+    <div class="sec"><span class="t">加油记录</span><span class="c" id="recCount">0 笔</span></div>
+    <div id="recList"></div>
+  </div>
+
+  <!-- ===== 视图：记账（用车费用） ===== -->
+  <div id="viewCost" style="display:none">
+
+    <section class="card hero2">
+      <div class="lab">用车费用（不含油费）· <span id="xPeriod">今年</span></div>
+      <div class="big">¥<span id="xTotal">0</span></div>
+      <div class="xsub" id="xSub">—</div>
+    </section>
+
+    <div id="remindCost" style="margin-top:12px"></div>
+
+    <div class="sec"><span class="t" style="margin-top:6px">统计范围</span></div>
+    <div class="xchips" id="xRange">
+      <button data-r="year" class="on" type="button">今年</button>
+      <button data-r="last" type="button">去年</button>
+      <button data-r="all" type="button">全部</button>
+    </div>
+
+    <div class="sec"><span class="t">分类支出</span><span class="c">点一类看明细</span></div>
+    <section class="card" style="padding:0;overflow:hidden"><div class="xcats" id="xCats"></div></section>
+
+    <div class="sec"><span class="t">费用记录</span><span class="c" id="xCnt"></span></div>
+    <section class="card" style="padding:0;overflow:hidden"><div class="xlist" id="xList"></div></section>
+    <button class="golist" id="xExport" style="margin-top:12px">导出费用 CSV →</button>
+    <div class="foot" style="padding:14px 4px 0">费用只存在本机浏览器，和加油记录一起进 JSON 备份。全成本 ¥/km =（油费 + 其他费用）÷ 总里程。</div>
+  </div>
+
+  <!-- ===== 视图：设置 ===== -->
+  <div id="viewSettings" style="display:none">
+
+    <div class="sec"><span class="t">车辆设置</span><span class="c">只存在这台设备</span></div>
+    <section class="card">
+      <div class="setrow">
+        <span>油箱容积</span>
+        <input type="number" id="setTank" min="3" max="200" step="1" value="60">
+        <span>L</span>
+      </div>
+      <div class="setrow">
+        <span>默认油品</span>
+        <select id="setFuel">
+          <option value="92#">92#</option>
+          <option value="95#">95#</option>
+          <option value="98#">98#</option>
+          <option value="0#">0#</option>
+        </select>
+        <span class="u2">记一笔时自动选中</span>
+      </div>
+      <button class="btn-save" id="setSave">保存车辆设置</button>
+      <div class="storage" id="storageInfo">—</div>
+    </section>
+
+    <div class="sec"><span class="t">功能设置</span><span class="c">改完立即生效</span></div>
+    <section class="card">
+      <div class="setrow">
+        <span>打开时显示</span>
+        <select id="setStart">
+          <option value="main">概览</option>
+          <option value="cost">记账</option>
+          <option value="stats">统计</option>
+          <option value="list">列表</option>
+        </select>
+      </div>
+      <div class="setrow sw">
+        <span>图表悬停看数值</span>
+        <label class="tgl"><input type="checkbox" id="setTip" checked><span class="sl"></span></label>
+      </div>
+      <div class="setrow">
+        <span>保养间隔</span>
+        <input type="number" id="setMaint" min="1000" max="20000" step="500" value="5000">
+        <span>km</span>
+      </div>
+      <div class="setrow sw">
+        <span>首页显示调价 / 加油预测条</span>
+        <label class="tgl"><input type="checkbox" id="setPriceBar" checked><span class="sl"></span></label>
+      </div>
+      <div class="hint2">关掉调价条后概览更干净，仅在统计页看数据。</div>
+    </section>
+
+    <div class="sec"><span class="t">数据管理</span><span class="c">纯本地 · 不上传</span></div>
+    <section class="card">
+      <div class="acts2">
+        <button class="lbtn" id="exportCsv">导出明细 CSV</button>
+        <button class="lbtn" id="exportMon">导出月度汇总</button>
+        <button class="lbtn" id="exportJson">备份 JSON</button>
+        <button class="lbtn" id="smartBtn">智能识别导入</button>
+        <button class="lbtn" id="importBtn">导入备份/表格</button>
+        <button class="lbtn" id="printBtn">打印 / 存 PDF</button>
+        <button class="lbtn danger" id="clearAll">清空全部</button>
+      </div>
+    </section>
+
+    <div class="foot">
+      数据保存在本机浏览器，清除缓存会丢失，建议定期导出备份。油耗按「本次加油量 ÷ 本次行驶里程」折算，未加满的记录会偏大，只作趋势参考。
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="fab" aria-label="新增加油记录">+</button>
+
+<div class="fabmenu" id="fabMenu">
+  <button data-act="fuel" type="button">⛽ 记加油</button>
+  <button data-act="exp" class="alt" type="button">🧾 记费用</button>
+</div>
+
+
+
+<!-- 记账弹层 -->
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="sheet-h"><span class="t" id="sheetTitle">记一笔加油</span><button class="x" id="sheetClose">✕</button></div>
+
+  <div class="f2">
+    <div class="field"><label>加油日期</label><input type="date" id="fDate"></div>
+    <div class="field"><label>表显总里程（km）</label><input type="number" id="fOdo" inputmode="numeric" step="1" placeholder="如 74792"></div>
+  </div>
+
+  <div class="field">
+    <label>加油状态</label>
+    <div class="seg" id="segFull">
+      <span class="on" data-full="0">未加满</span>
+      <span data-full="1">已加满</span>
+    </div>
+  </div>
+
+  <div class="field" id="remainWrap">
+    <label>加油前剩余油量（60L 油箱）</label>
+    <div class="range-row">
+      <input type="range" id="fRemain" min="0" max="100" step="1" value="35">
+      <span class="pv" id="remainVal">35%</span>
+    </div>
+  </div>
+
+  <div class="trio">
+    <div class="field"><label>实付金额（元）</label><input type="number" id="fAmt" inputmode="decimal" step="0.01" placeholder="190.42"></div>
+    <div class="field"><label>加油量（升）</label><input type="number" id="fLit" inputmode="decimal" step="0.01" placeholder="29.34"></div>
+    <div class="field"><label>单价（元/L）</label><input type="number" id="fPrice" inputmode="decimal" step="0.001" placeholder="6.49"></div>
+  </div>
+  <div class="hint" id="trioHint" style="margin:-4px 0 12px">金额、升数、单价填任意两个，第三个自动算出。</div>
+
+  <div class="more" id="moreBox">
+    <button class="more-t" id="moreT" type="button">
+      <span>更多信息（选填）· 加油站 / 油品 / 小票</span><span class="ar">⌄</span>
+    </button>
+    <div class="more-b">
+      <div class="f2">
+        <div class="field"><label>加油站</label><input type="text" id="fStation" maxlength="20" placeholder="如 站前路中石化"></div>
+        <div class="field"><label>油品</label>
+          <select id="fFuel">
+            <option value="92#">92# 汽油</option>
+            <option value="95#">95# 汽油</option>
+            <option value="98#">98# 汽油</option>
+            <option value="0#">0# 柴油</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>备注</label><input type="text" id="fNote" maxlength="40" placeholder="选填，如 高速服务区 / 用了券"></div>
+      <div class="field">
+        <label>小票照片</label>
+        <span class="file-btn" id="pickPhoto">📷 拍照 / 选图</span>
+        <input type="file" accept="image/*" id="fPhoto">
+        <div class="thumb" id="thumbBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auto">
+    <div class="a"><span class="k">距上次里程</span><span class="v" id="aDist">—</span></div>
+    <div class="a"><span class="k">本程预估油耗</span><span class="v" id="aCons">—</span></div>
+    <div class="a"><span class="k">上次加油</span><span class="v" id="aPrev">—</span></div>
+    <div class="a"><span class="k">加完后油量</span><span class="v amber" id="aAfter">—</span></div>
+  </div>
+
+  <div class="err" id="formErr"></div>
+  <button class="submit" id="saveRec">保存</button>
+</div>
+
+<!-- 费用弹层 -->
+<div class="sheet" id="sheetExp">
+  <div class="grab"></div>
+  <div class="sheet-h"><span class="t" id="expTitle">记一笔用车费用</span><button class="x" id="expClose">✕</button></div>
+
+  <div class="field">
+    <label>费用类型</label>
+    <div class="xchips" id="expTypes"></div>
+  </div>
+
+  <div class="f2">
+    <div class="field"><label>日期</label><input type="date" id="eDate"></div>
+    <div class="field"><label>金额（元）</label><input type="number" id="eAmt" inputmode="decimal" step="0.01" placeholder="如 1680"></div>
+  </div>
+
+  <div class="f2">
+    <div class="field"><label>当时里程（km，选填）</label><input type="number" id="eOdo" inputmode="numeric" step="1" placeholder="保养/维修填更准"></div>
+    <div class="field" id="eDueWrap" style="display:none"><label>保障到期日</label><input type="date" id="eDue"></div>
+  </div>
+
+  <div class="field"><label>商家 / 项目（选填）</label><input type="text" id="eVendor" maxlength="20" placeholder="如 途虎保养 / 人保续保"></div>
+  <div class="field"><label>备注（选填）</label><input type="text" id="eNote" maxlength="40" placeholder="如 更换机油机滤 / 年审"></div>
+
+  <div class="hint" id="expHint" style="margin:-4px 0 12px">保险填到期日会在概览提醒；保养填里程会按保养间隔提醒。</div>
+
+  <div class="err" id="expErr"></div>
+  <button class="submit" id="expSave">保存</button>
+</div>
+
+<!-- 导入弹层 -->
+<div class="sheet" id="sheetImp">
+  <div class="grab"></div>
+  <div class="sheet-h"><span class="t">导入数据</span><button class="x" id="impClose">✕</button></div>
+  <div class="field">
+    <label>粘贴备份 JSON，或每行一条：日期,油量,实付,总里程</label>
+    <textarea id="impText" rows="8" placeholder="2026-10-29,23.18,184.88,74792"></textarea>
+    <div class="hint">总里程重复的记录会自动跳过，不会覆盖已有数据。也兼容旧格式的 CSV（多出的列会被忽略）。</div>
+  </div>
+  <div class="err" id="impErr"></div>
+  <button class="submit" id="impSave">导入</button>
+</div>
+
+<!-- 智能识别弹层 -->
+<div class="sheet" id="sheetSmart">
+  <div class="grab"></div>
+  <div class="sheet-h"><span class="t">智能识别导入</span><button class="x" id="smartClose">✕</button></div>
+  <div class="field">
+    <label>把聊天记录 / 备忘录里乱糟糟的加油文字整段粘进来</label>
+    <textarea id="smartText" rows="6" placeholder="10月29日 中石化92# 加了23.18升 实付184.88元 表显74792 余40%&#10;9/24 加满 27.92升 219.4元 71964公里&#10;2026-08-28 32.91L 241.57 68388"></textarea>
+    <div class="smart-tip">一句一条、日期换行写、写不写单位都行。<b>日期 / 升数 / 金额 / 总里程</b>自动认，认不出的会标出来让你补。</div>
+  </div>
+  <div class="smart-bar">
+    <button class="go" id="smartScan" type="button">识别文字</button>
+    <button class="eg" id="smartEg" type="button">填个示例</button>
+  </div>
+  <div class="smart-sum" id="smartSum"></div>
+  <div class="smart-list" id="smartList"></div>
+  <div class="err" id="smartErr"></div>
+  <button class="submit" id="smartDo" disabled>确认导入</button>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt="小票照片"></div>
+
+<script>
+/* ========================================================
+   1. 数据
+   ======================================================== */
+var KEY_REC = 'fuel_records_v1';
+var KEY_SET = 'fuel_settings_v1';
+var KEY_EXP = 'fuel_expenses_v1';
+var records = [];
+var expenses = [];                   /* 用车费用：保险/停车/保养/维修/配件/洗车/其他 */
+var EXP_TYPES = [
+  { k:'保险', ic:'险', tip:'交强险 / 商业险' },
+  { k:'停车', ic:'停', tip:'月卡 / 临停 / 商场' },
+  { k:'保养', ic:'养', tip:'机油机滤 / 大保养' },
+  { k:'维修', ic:'修', tip:'钣喷 / 换件 / 轮胎' },
+  { k:'配件', ic:'件', tip:'玻璃水 / 雨刷 / 脚垫' },
+  { k:'洗车美容', ic:'洗', tip:'洗车 / 打蜡 / 镀晶' },
+  { k:'其他', ic:'…', tip:'年审 / 罚款 / 过路费' }
+];
+function expType(k){ for(var i=0;i<EXP_TYPES.length;i++) if(EXP_TYPES[i].k===k) return EXP_TYPES[i]; return EXP_TYPES[EXP_TYPES.length-1]; }
+var TANK = 60;                       /* 油箱容积，默认 60L，可在设置里改 */
+var settings = { fuel:'92#', pred:null, seedVersion:0, tank:60, start:'main', tip:true, priceBar:true, maintKm:5000 };
+var photoDraft = null;               /* 表单里待保存的小票图（base64） */
+
+var SEED_VERSION = 7;
+var SEED = [
+  {id:'s1', date:'2025-12-12', lit:29.34, amt:190.42, odo:29760, disc:0,    note:'未加满·亮灯'},
+  {id:'s2', date:'2025-12-19', lit:29.18, amt:190.83, odo:30868, disc:0,    note:'未加满·亮灯'},
+  {id:'s3', date:'2025-12-26', lit:29.71, amt:188.36, odo:31844, disc:0,    note:'未加满·亮灯'},
+  {id:'s4', date:'2026-01-04', lit:29.71, amt:191.92, odo:33233, disc:0,    note:'未加满·亮灯'},
+  {id:'s5', date:'2026-01-07', lit:29.70, amt:190.40, odo:33968, disc:0,    note:'未加满·亮灯'},
+  {id:'s6', date:'2026-01-15', lit:29.74, amt:190.65, odo:34997, disc:0,    note:'未加满·亮灯'},
+  {id:'s7', date:'2026-01-22', lit:29.44, amt:182.51, odo:35847, disc:0,    note:'未加满·亮灯'},
+  {id:'s8', date:'2026-01-29', lit:29.47, amt:190.98, odo:36840, disc:0,    note:'未加满·亮灯'},
+  {id:'s9', date:'2026-02-10', lit:28.97, amt:191.21, odo:38621, disc:0,    note:'未加满·亮灯'},
+  {id:'s10', date:'2026-02-14', lit:28.98, amt:190.96, odo:39236, disc:0,   note:'未加满·亮灯'},
+  {id:'s11', date:'2026-03-09', lit:30.34, amt:190.25, odo:41549, disc:0,   note:'已加满·亮灯'},
+  {id:'s12', date:'2026-03-21', lit:44.77, amt:325.00, odo:43167, disc:0,   note:'已加满·见底'},
+  {id:'s13', date:'2026-04-03', lit:23.31, amt:192.08, odo:45142, disc:0,   note:'未加满·亮灯'},
+  {id:'s14', date:'2026-04-10', lit:22.43, amt:190.86, odo:46173, disc:0,   note:'未加满·亮灯'},
+  {id:'s15', date:'2026-04-26', lit:23.59, amt:185.42, odo:48022, disc:0,   note:'未加满·余25%'},
+  {id:'s16', date:'2026-04-30', lit:47.19, amt:361.50, odo:49181, disc:0,   note:'未加满·余12%'},
+  {id:'s17', date:'2026-05-05', lit:23.60, amt:187.85, odo:50074, disc:0,   note:'未加满·余28%'},
+  {id:'s18', date:'2026-05-08', lit:29.15, amt:232.60, odo:50507, disc:0,   note:'已加满·余56%'},
+  {id:'s19', date:'2026-05-21', lit:22.91, amt:185.60, odo:52423, disc:0,   note:'未加满·余41%'},
+  {id:'s20', date:'2026-05-31', lit:22.75, amt:185.60, odo:53817, disc:0,   note:'未加满·余27%'},
+  {id:'s21', date:'2026-06-04', lit:22.90, amt:188.44, odo:54685, disc:0,   note:'未加满·余39%'},
+  {id:'s22', date:'2026-06-20', lit:25.13, amt:176.48, odo:56892, disc:23.52, note:'未加满·余15%'},
+  {id:'s23', date:'2026-06-29', lit:27.55, amt:187.25, odo:58154, disc:12.75, note:'未加满·余10%'},
+  {id:'s24', date:'2026-07-05', lit:27.78, amt:184.88, odo:59089, disc:15.12, note:'未加满·余31%'},
+  {id:'s25', date:'2026-07-14', lit:29.85, amt:184.88, odo:60674, disc:15.12, note:'未加满·余21%'},
+  {id:'s26', date:'2026-07-23', lit:26.89, amt:181.93, odo:62191, disc:18.07, note:'未加满·余13%'},
+  {id:'s27', date:'2026-07-29', lit:26.89, amt:184.88, odo:63473, disc:15.12, note:'未加满·余5%'},
+  {id:'s28', date:'2026-07-31', lit:28.02, amt:184.88, odo:64039, disc:15.12, note:'未加满·余27%'},
+  {id:'s29', date:'2026-08-09', lit:25.04, amt:185.06, odo:65625, disc:14.94, note:'未加满·余10%'},
+  {id:'s30', date:'2026-08-15', lit:25.65, amt:185.06, odo:66475, disc:14.94, note:'未加满·余35%'},
+  {id:'s31', date:'2026-08-23', lit:25.65, amt:185.06, odo:67570, disc:14.94, note:'未加满·余22%'},
+  {id:'s32', date:'2026-08-28', lit:32.91, amt:241.57, odo:68388, disc:15.12, note:'已加满·余48%'},
+  {id:'s33', date:'2026-09-16', lit:24.66, amt:188.95, odo:71236, disc:11.05, note:'未加满·余41%·疑漏记'},
+  {id:'s34', date:'2026-09-24', lit:27.92, amt:219.40, odo:71964, disc:0,    note:'已加满·余58%'},
+  {id:'s35', date:'2026-10-16', lit:23.18, amt:200.00, odo:73912, disc:0,    note:'未加满·余9%'},
+  {id:'s36', date:'2026-10-29', lit:23.18, amt:184.88, odo:74792, disc:0,    note:'未加满·余40%'}
+];
+
+function load(){
+  try{
+    var s = JSON.parse(localStorage.getItem(KEY_SET) || '{}');
+    if(s && typeof s === 'object') settings = Object.assign(settings, s);
+  }catch(e){}
+
+  var raw = localStorage.getItem(KEY_REC);
+  if(raw === null){
+    records = SEED.map(function(x){ return Object.assign({}, x); });
+  }else{
+    try{
+      var r = JSON.parse(raw);
+      if(Array.isArray(r)) records = r;
+    }catch(e){}
+  }
+
+  var rawX = localStorage.getItem(KEY_EXP);
+  if(rawX !== null){
+    try{
+      var x = JSON.parse(rawX);
+      if(Array.isArray(x)) expenses = x.map(normalizeExp);
+    }catch(e){}
+  }
+
+  TANK = (settings.tank > 0) ? settings.tank : 60;
+
+  if((settings.seedVersion || 0) < SEED_VERSION){
+    SEED.forEach(function(s){
+      var exists = false;
+      records.forEach(function(x){ if(Math.abs(x.odo - s.odo) < 1) exists = true; });
+      if(!exists) records.push(Object.assign({}, s));
+    });
+    settings.seedVersion = SEED_VERSION;
+    save();
+  }
+  records.forEach(normalizeRec);
+}
+
+/* 兼容旧数据：从备注里还原「是否加满 / 剩余油量」 */
+function normalizeRec(r){
+  if(typeof r.full !== 'boolean'){
+    r.full = (r.note || '').indexOf('已加满') >= 0;
+  }
+  if(typeof r.remain !== 'number'){
+    var m = (r.note || '').match(/余\s*(\d+)\s*%/);
+    r.remain = m ? +m[1] : null;
+  }
+  if(typeof r.disc !== 'number') r.disc = 0;
+  return r;
+}
+function normalizeExp(e){
+  e = e || {};
+  var t = String(e.type || '其他');
+  e.id = e.id || ('x' + Date.now() + Math.floor(Math.random() * 1e6));
+  e.date = (typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) ? e.date : ymd(new Date());
+  e.type = t;
+  e.amt = (typeof e.amt === 'number') ? e.amt : (parseFloat(e.amt) || 0);
+  e.odo = (e.odo != null && e.odo !== '' && isFinite(+e.odo)) ? Math.round(+e.odo) : null;
+  e.vendor = String(e.vendor || '').slice(0, 20);
+  e.note = String(e.note || '').slice(0, 40);
+  e.due = (typeof e.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.due)) ? e.due : '';
+  return e;
+}
+function save(){
+  try{
+    localStorage.setItem(KEY_REC, JSON.stringify(records));
+    localStorage.setItem(KEY_SET, JSON.stringify(settings));
+    localStorage.setItem(KEY_EXP, JSON.stringify(expenses));
+    return true;
+  }catch(e){
+    toast('本地空间不足，建议删掉旧小票或先导出备份');
+    return false;
+  }
+}
+
+/* 本地占用估算（约 5MB 上限） */
+function storageSize(){
+  var a = localStorage.getItem(KEY_REC) || '';
+  var b = localStorage.getItem(KEY_SET) || '';
+  var c = localStorage.getItem(KEY_EXP) || '';
+  return (a.length + b.length + c.length) * 2;
+}
+function renderStorageInfo(){
+  var kb = storageSize() / 1024;
+  var nPhoto = records.filter(function(r){ return !!r.photo; }).length;
+  var txt = '已用本地空间约 ' + (kb >= 1024 ? (kb/1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB') +
+    ' / 约 5 MB · ' + records.length + ' 条记录' + (nPhoto ? ' · ' + nPhoto + ' 张照片' : '') +
+    ' · 全程不联网，清缓存会丢，建议定期导出备份';
+  setText('storageInfo', txt);
+}
+
+/* ========================================================
+   2. 工具函数
+   ======================================================== */
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseYmd(s){ var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function addDays(d,n){ var x = new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+function n1(v){ return (Math.round(v*10)/10).toFixed(1); }
+function n2(v){ return (Math.round(v*100)/100).toFixed(2); }
+function tf(n){ return n.toLocaleString('zh-CN'); }
+function avg(a){ return a.length ? a.reduce(function(x,y){return x+y;},0)/a.length : 0; }
+function sum(a){ return a.reduce(function(x,y){return x+y;},0); }
+function median(a){
+  if(!a.length) return 0;
+  var s = a.slice().sort(function(x,y){return x-y;});
+  var m = Math.floor(s.length/2);
+  return s.length%2 ? s[m] : (s[m-1]+s[m])/2;
+}
+function fmtMD(s){ var p = s.split('-'); return (+p[1])+'月'+(+p[2])+'日'; }
+function fmtYM(s){ var p = s.split('-'); return p[0].slice(2)+'/'+pad(+p[1]); }
+function setText(id,t){ var e = document.getElementById(id); if(e) e.textContent = t; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function daysBetween(a,b){ return Math.round((parseYmd(b) - parseYmd(a))/86400000); }
+
+/* ========================================================
+   3. 计算
+   ======================================================== */
+/* ---------- 时间筛选 ---------- */
+var FILTER = { mode:'all' };
+var SEL = [];            /* 列表视图里勾选的记录 id */
+var visibleIds = [];     /* 当前列表可见（筛选后）的记录 id */
+var keyword = '';        /* 列表搜索关键字 */
+var VIEW = 'main';       /* main | stats | list | settings */
+
+function setView(v){
+  if(['main','cost','stats','list','settings'].indexOf(v) < 0) v = 'main';
+  VIEW = v;
+  ['main','cost','stats','list','settings'].forEach(function(k){
+    var e = document.getElementById('view' + k.charAt(0).toUpperCase() + k.slice(1));
+    if(e) e.style.display = (k === VIEW) ? '' : 'none';
+  });
+  var tabs = document.querySelectorAll('#viewTabs .tb');
+  for(var i = 0; i < tabs.length; i++){
+    tabs[i].classList.toggle('on', tabs[i].getAttribute('data-view') === VIEW);
+  }
+  hideTip();
+  /* 视图切换后画布尺寸才成立，重画一次 */
+  if(VIEW === 'main' || VIEW === 'stats'){
+    if(window.requestAnimationFrame) window.requestAnimationFrame(function(){ renderCharts(); });
+    else setTimeout(function(){ renderCharts(); }, 30);
+  }
+  if(VIEW === 'list') renderList();
+  if(VIEW === 'cost'){ renderCost(); renderRemind(); }
+  if(window.scrollTo) window.scrollTo(0, 0);
+}
+function sortedAll(){
+  return records.slice().sort(function(a,b){
+    if(a.odo !== b.odo) return a.odo - b.odo;
+    return a.date < b.date ? -1 : 1;
+  });
+}
+function filterRange(){
+  var rs = sortedAll();
+  if(FILTER.mode === 'all' || !rs.length) return rs;
+  var end = parseYmd(rs[rs.length-1].date), start;
+  if(FILTER.mode === 'year') start = new Date(end.getFullYear(), 0, 1);
+  else if(FILTER.mode === 'curMonth') start = new Date(end.getFullYear(), end.getMonth(), 1);
+  else start = addDays(end, -Number(FILTER.mode));
+  var out = rs.filter(function(r){ return parseYmd(r.date) >= start; });
+  return out.length ? out : rs;
+}
+function filterLabel(){
+  var m = { all:'全部', '90':'近 90 天', '180':'近 180 天', year:'今年', curMonth:'本月' };
+  return m[FILTER.mode] || '全部';
+}
+function enrich(rsIn){
+  var rs = rsIn || filterRange();
+  return rs.map(function(r,i){
+    var p = i>0 ? rs[i-1] : null;
+    var dist = p ? (r.odo - p.odo) : null;
+    var price = r.lit > 0 ? r.amt / r.lit : null;
+    return {
+      id:r.id, date:r.date, lit:r.lit, amt:r.amt, odo:r.odo,
+      disc:r.disc || 0, note:r.note || '',
+      full: r.full === true,
+      remain: (typeof r.remain === 'number') ? r.remain : null,
+      after: (function(){
+        if(r.full === true) return TANK;
+        if(typeof r.remain !== 'number') return null;
+        return Math.min(TANK, TANK * r.remain / 100 + r.lit);
+      })(),
+      dist: dist,
+      price: price,
+      cons: (dist && dist > 0) ? r.lit/dist*100 : null,
+      kmCost: (dist && dist > 0) ? r.amt/dist : null,
+      gapDays: p ? daysBetween(p.date, r.date) : null
+    };
+  });
+}
+
+function stats(){
+  var rs = enrich();
+  var s = {
+    count: rs.length, liters:0, amount:0, disc:0,
+    dist:0, cons:null, kmCost:null, avgPrice:null,
+    first:null, last:null, days:0, perFill:0, avgGap:null, avgSeg:null
+  };
+  if(!rs.length) return s;
+  rs.forEach(function(r){ s.liters += r.lit; s.amount += r.amt; s.disc += r.disc; });
+  s.first = rs[0].date; s.last = rs[rs.length-1].date;
+  s.days = Math.max(1, daysBetween(s.first, s.last));
+  s.perFill = s.amount / s.count;
+  s.avgPrice = s.liters > 0 ? s.amount/s.liters : null;
+
+  var first = rs[0], last = rs[rs.length-1];
+  s.dist = last.odo - first.odo;
+  if(s.dist > 0 && rs.length >= 2){
+    var used = 0, cost = 0, segs = [], gaps = [];
+    for(var i=1;i<rs.length;i++){
+      used += rs[i].lit; cost += rs[i].amt;
+      segs.push(rs[i].dist); if(rs[i].gapDays != null) gaps.push(rs[i].gapDays);
+    }
+    s.cons = used / s.dist * 100;
+    s.kmCost = cost / s.dist;
+    s.avgSeg = avg(segs);
+    s.avgGap = gaps.length ? avg(gaps) : null;
+  }
+  return s;
+}
+
+/* ---------- 满箱法：两次加满之间的真实油耗 ---------- */
+function fullIntervals(){
+  var rs = sortedAll(), out = [], idx = -1;
+  for(var i=0;i<rs.length;i++){
+    if(rs[i].full !== true) continue;
+    if(idx >= 0){
+      var dist = rs[i].odo - rs[idx].odo;
+      if(dist > 50){
+        var lit = 0, amt = 0;
+        for(var j=idx+1;j<=i;j++){ lit += rs[j].lit; amt += rs[j].amt; }
+        out.push({
+          from: rs[idx].date, to: rs[i].date, dist: dist, lit: lit, amt: amt,
+          cons: lit/dist*100, kmCost: amt/dist
+        });
+      }
+    }
+    idx = i;
+  }
+  return out;
+}
+
+/* ---------- 下次加油预测 ---------- */
+function forecast(){
+  var s = stats(), all = enrich(sortedAll());
+  if(all.length < 3 || !(s.cons > 0) || !s.days) return null;
+  var last = all[all.length-1];
+  var after = last.after;
+  if(after == null){
+    after = TANK * 0.35;
+  }
+  var dayKm = s.dist / s.days;
+  if(!(dayKm > 0)) return null;
+  var low = TANK * 0.2;                       /* 剩 20% 就该加了 */
+  var avail = Math.max(0, after - low);
+  var days = avail / (dayKm * s.cons / 100);
+  if(!isFinite(days) || days > 120) return null;
+  var d = addDays(parseYmd(last.date), Math.round(days));
+  var today = new Date();
+  today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  var overdue = Math.round((today - d) / 86400000);
+  return {
+    date: ymd(d), days: Math.round(days), overdue: overdue > 0 ? overdue : 0,
+    lastDate: last.date,
+    odo: Math.round(last.odo + dayKm * days),
+    dayKm: dayKm, after: after
+  };
+}
+
+/* ---------- 按月汇总 ---------- */
+function monthlyRows(){
+  var rs = enrich();   /* 跟随筛选 */
+  var map = {}, order = [];
+  rs.forEach(function(r){
+    var k = r.date.slice(0,7);
+    if(!map[k]){ map[k] = { n:0, lit:0, amt:0, dist:0, cLit:0 }; order.push(k); }
+    var m = map[k];
+    m.n++; m.lit += r.lit; m.amt += r.amt;
+    /* 只有「有本程里程」的记录，其加油量才与里程对应，避免首笔拉高油耗 */
+    if(r.dist != null && r.dist > 0){ m.dist += r.dist; m.cLit += r.lit; }
+  });
+  order.sort();
+  return order.map(function(k){
+    var m = map[k];
+    return {
+      key: k,
+      label: k.slice(0,4) + '/' + k.slice(5,7),
+      n: m.n, lit: m.lit, amt: m.amt, dist: m.dist, cLit: m.cLit,
+      cons: m.dist > 0 ? m.cLit/m.dist*100 : null,
+      price: m.lit > 0 ? m.amt/m.lit : null
+    };
+  }).reverse();
+}
+
+/* ---------- 单价分布 ---------- */
+function priceHistogram(){
+  var ps = enrich().map(function(r){ return r.price; }).filter(function(v){ return v > 0; });
+  if(ps.length < 4) return [];
+  var lo = Math.floor(Math.min.apply(null, ps) * 2) / 2;
+  var hi = Math.ceil(Math.max.apply(null, ps) * 2) / 2;
+  var step = 0.5;
+  if(hi - lo > 3) step = 1;
+  var bins = [];
+  for(var v = lo; v < hi - 1e-9; v += step){
+    bins.push({ lo: v, hi: v + step, n: 0 });
+  }
+  ps.forEach(function(p){
+    var i = Math.floor((p - lo) / step);
+    if(i < 0) i = 0;
+    if(i >= bins.length) i = bins.length - 1;
+    bins[i].n++;
+  });
+  return bins.map(function(b){
+    return {
+      label: (b.lo).toFixed(step < 1 ? 1 : 0), v: b.n, lo: b.lo, hi: b.hi,
+      hiLabel: b.lo.toFixed(1) + '–' + (b.lo + step).toFixed(1) + ' 元/L'
+    };
+  });
+}
+
+/* ========================================================
+   4. 调价细条
+   ======================================================== */
+var WINDOWS = [
+ '2026-01-06','2026-01-20','2026-02-03','2026-02-24','2026-03-09',
+ '2026-03-23','2026-04-07','2026-04-21','2026-05-08','2026-05-21',
+ '2026-06-04','2026-06-18','2026-07-03','2026-07-17','2026-07-31',
+ '2026-08-14','2026-08-28','2026-09-11','2026-09-24','2026-10-15',
+ '2026-10-29','2026-11-12','2026-11-26','2026-12-10','2026-12-24'
+];
+function renderPrice(){
+  var now = new Date();
+  var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var next = null;
+  for(var i=0;i<WINDOWS.length;i++){ if(parseYmd(WINDOWS[i]) >= t0){ next = WINDOWS[i]; break; } }
+  if(!next){ setText('pDate','—'); setText('pInfo','本年度窗口已结束'); return; }
+  var dd = Math.round((parseYmd(next) - t0)/86400000);
+  setText('pDate', fmtMD(next)+' 24:00');
+  var p = settings.pred;
+  var tail = dd === 0 ? '今晚 24 时调整' : ('还有 ' + dd + ' 天');
+  if(p && typeof p.v === 'number'){
+    var trend = p.v >= 50 ? 'up' : (p.v <= -50 ? 'down' : 'flat');
+    var word = trend==='up' ? '上调' : trend==='down' ? '下调' : '搁浅';
+    var el = document.getElementById('pInfo');
+    el.className = 'm ' + trend;
+    el.textContent = tail + ' · 预计' + word + ' ' + Math.abs(p.v) + ' 元/吨';
+  }else{
+    var el2 = document.getElementById('pInfo');
+    el2.className = 'm';
+    el2.textContent = tail;
+  }
+}
+
+/* ========================================================
+   5. KPI 渲染
+   ======================================================== */
+function renderKPIs(){
+  var s = stats();
+  setText('hAmt', tf(Math.round(s.amount)));
+  setText('hDay', s.count ? s.days + ' 天' : '—');
+  setText('hDist', s.dist ? tf(s.dist) : '0');
+  setText('hCons', s.cons != null ? n2(s.cons) : '—');
+  setText('hKm', s.kmCost != null ? n2(s.kmCost) : '—');
+  setText('hCnt', s.count);
+  setText('kLit', s.liters ? n2(s.liters) : '—');
+  setText('kPrice', s.avgPrice != null ? n2(s.avgPrice) : '—');
+  /* 当前油箱：最近一次加油后的油量（始终取全部记录） */
+  var rsAll = enrich(sortedAll());
+  var latest = rsAll.length ? rsAll[rsAll.length - 1] : null;
+  setText('kTank', latest && latest.after != null ? n1(latest.after) : '—');
+  setText('kPer', s.perFill ? n2(s.perFill) : '—');
+  setText('kGap', s.avgGap != null ? Math.round(s.avgGap) : '—');
+  setText('kSeg', s.avgSeg != null ? tf(Math.round(s.avgSeg)) : '—');
+  setText('recCount', s.count + ' 笔 · ' + filterLabel());
+  setText('hdSub', settings.fuel + ' 汽油 · 茂名');
+  renderForecast();
+}
+
+/* ---------- 下次加油预测 ---------- */
+function renderForecast(){
+  var box = document.getElementById('forecastBox');
+  var tx = document.getElementById('forecastTx');
+  var f = forecast();
+  if(!f){ box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  var st = stats();
+  if(f.overdue > 0){
+    tx.innerHTML = '按日均 <b>' + n1(f.dayKm) + ' km</b>、油耗 <b>' + n2(st.cons) + ' L/100km</b> 推算，上次记录（' +
+      fmtMD(f.lastDate) + '）之后约 <b>' + f.days + ' 天</b>就该加油了，已经过去 <b>' + f.overdue + ' 天</b>' +
+      '<span class="g"> · 可能漏记了一笔，补上后预测会更准</span>';
+    return;
+  }
+  var d = parseYmd(f.date), wd = '日一二三四五六'[d.getDay()];
+  tx.innerHTML = '按日均 <b>' + n1(f.dayKm) + ' km</b>、油耗 <b>' + n2(st.cons) + ' L/100km</b> 推算，下次大约 <b>' +
+    fmtMD(f.date) + '（周' + wd + '）</b>该去加油' +
+    '<span class="g"> · 里程约 ' + tf(f.odo) + ' km · 还有 ' + f.days + ' 天</span>';
+}
+
+/* ---------- 月度汇总表 ---------- */
+function renderMonthly(){
+  var rows = monthlyRows();
+  var body = document.getElementById('monBody');
+  if(!rows.length){ body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#8b93a1;padding:22px">暂无数据</td></tr>'; return; }
+  var t = { n:0, lit:0, amt:0, dist:0, cLit:0 };
+  var html = '';
+  rows.forEach(function(r){
+    t.n += r.n; t.lit += r.lit; t.amt += r.amt; t.dist += r.dist; t.cLit += r.cLit;
+    html += '<tr><td>' + r.label + '</td><td>' + r.n + '</td><td>' + n2(r.lit) + '</td><td>' + n2(r.amt) +
+      '</td><td>' + (r.dist ? tf(Math.round(r.dist)) : '—') + '</td><td>' +
+      (r.cons != null ? n2(r.cons) : '—') + '</td><td>' + (r.price != null ? n2(r.price) : '—') + '</td></tr>';
+  });
+  html += '<tr class="tot"><td>合计</td><td>' + t.n + '</td><td>' + n2(t.lit) + '</td><td>' + n2(t.amt) +
+    '</td><td>' + tf(Math.round(t.dist)) + '</td><td>' + (t.dist > 0 ? n2(t.cLit/t.dist*100) : '—') +
+    '</td><td>' + (t.lit > 0 ? n2(t.amt/t.lit) : '—') + '</td></tr>';
+  body.innerHTML = html;
+  setText('monSub', filterLabel() + ' · ' + rows.length + ' 个月');
+}
+
+/* ========================================================
+   6. 图表引擎（Canvas，无外部依赖）
+   ======================================================== */
+var CHARTS = [];
+function reg(id, fn){ CHARTS.push({ id:id, fn:fn }); }
+
+function frame(cv){
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth || 320, h = cv.clientHeight || 172;
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx, w:w, h:h};
+}
+var RAMP_ORANGE = ['#ffe0c4', '#ffc391', '#ffa25e', '#ff8636', '#ef6100', '#b85300'];
+var RAMP_BLUE   = ['#d8e9ff', '#a9cfff', '#74b0ff', '#3d92ff', '#0a84ff', '#0060c0'];
+function ramp(t, stops){
+  stops = stops || RAMP_ORANGE;
+  t = Math.max(0, Math.min(1, t));
+  var seg = (stops.length - 1) * t, i0 = Math.floor(seg), f = seg - i0;
+  if(i0 >= stops.length - 1){ i0 = stops.length - 2; f = 1; }
+  var a = stops[i0].slice(1), b = stops[i0+1].slice(1);
+  var r = Math.round(parseInt(a.slice(0,2),16)*(1-f) + parseInt(b.slice(0,2),16)*f);
+  var g = Math.round(parseInt(a.slice(2,4),16)*(1-f) + parseInt(b.slice(2,4),16)*f);
+  var bl = Math.round(parseInt(a.slice(4,6),16)*(1-f) + parseInt(b.slice(4,6),16)*f);
+  return '#' + [r,g,bl].map(function(x){ var v = x.toString(16); return v.length < 2 ? '0'+v : v; }).join('');
+}
+function hex2rgba(hex,a){
+  var c = hex.replace('#','');
+  if(c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+  var r = parseInt(c.slice(0,2),16), g = parseInt(c.slice(2,4),16), b = parseInt(c.slice(4,6),16);
+  return 'rgba('+r+','+g+','+b+','+a+')';
+}
+function niceTicks(min, max, n){
+  if(!isFinite(min) || !isFinite(max)){ min = 0; max = 1; }
+  if(min === max){ max = min + 1; }
+  var span = max - min;
+  var step0 = span / (n-1);
+  var mag = Math.pow(10, Math.floor(Math.log(step0)/Math.LN10));
+  var norm = step0 / mag, step;
+  if(norm <= 1) step = 1;
+  else if(norm <= 2) step = 2;
+  else if(norm <= 2.5) step = 2.5;
+  else if(norm <= 5) step = 5;
+  else step = 10;
+  step *= mag;
+  var lo = Math.floor(min/step)*step;
+  var hi = Math.ceil(max/step)*step;
+  var ticks = [];
+  for(var v = lo; v <= hi + 1e-9; v += step) ticks.push(Math.round(v*1e6)/1e6);
+  return { lo:lo, hi:hi, ticks:ticks, step:step };
+}
+function axisText(v, step){
+  if(step >= 1000) return (Math.round(v/100)/10) + 'k';
+  if(Math.abs(v) >= 100) return String(Math.round(v));
+  if(step < 1) return v.toFixed(step < 0.1 ? 2 : 1);
+  return String(Math.round(v*10)/10);
+}
+
+function drawLine(cv, pts, o){
+  o = o || {};
+  var P = {l:40, r:14, t:12, b:24};
+  var f = frame(cv), ctx = f.ctx, w = f.w, h = f.h;
+  var pw = w - P.l - P.r, ph = h - P.t - P.b;
+  if(pw <= 10 || ph <= 10 || pts.length < 1) return;
+
+  var vals = pts.map(function(p){ return p.v; }).filter(function(v){ return isFinite(v); });
+  var t = niceTicks(o.min != null ? o.min : Math.min.apply(null, vals),
+                    o.max != null ? o.max : Math.max.apply(null, vals), 4);
+  var X = function(i){ return P.l + (pts.length === 1 ? pw/2 : i/(pts.length-1)*pw); };
+  var Y = function(v){ return P.t + ph - (v - t.lo)/(t.hi - t.lo)*ph; };
+
+  ctx.strokeStyle = '#f0f0f3'; ctx.lineWidth = 1;
+  t.ticks.forEach(function(v){
+    var y = Y(v);
+    ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(P.l+pw, y); ctx.stroke();
+    ctx.fillStyle = '#a1a1a6'; ctx.font = '10px -apple-system,PingFang SC,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(axisText(v, t.step), P.l-6, y+3);
+  });
+
+  if(o.area !== false){
+    var g = ctx.createLinearGradient(0, P.t, 0, P.t+ph);
+    g.addColorStop(0, hex2rgba(o.color || '#0a84ff', .22));
+    g.addColorStop(1, hex2rgba(o.color || '#0a84ff', .02));
+    ctx.beginPath();
+    pts.forEach(function(p,i){ var x = X(i), y = Y(p.v); if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y); });
+    ctx.lineTo(P.l+pw, Y(t.lo)); ctx.lineTo(P.l, Y(t.lo)); ctx.closePath();
+    ctx.fillStyle = g; ctx.fill();
+  }
+
+  if(o.baseline != null){
+    ctx.strokeStyle = '#c9ced7'; ctx.lineWidth = 1; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(P.l, Y(o.baseline)); ctx.lineTo(P.l+pw, Y(o.baseline)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.strokeStyle = o.color || '#0a84ff'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach(function(p,i){ var x = X(i), y = Y(p.v); if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y); });
+  ctx.stroke();
+
+  ctx.fillStyle = o.color || '#0a84ff';
+  pts.forEach(function(p,i){
+    ctx.beginPath(); ctx.arc(X(i), Y(p.v), pts.length > 22 ? 1.8 : 2.8, 0, Math.PI*2); ctx.fill();
+  });
+
+  /* 悬浮命中点 */
+  cv.__hit = pts.map(function(p,i){
+    var txt = (o.fmt ? o.fmt(p.v) : axisText(p.v, t.step)) + (o.unit || '');
+    return { x: X(i), y: Y(p.v), label: p.label, rows: [{ c: o.color || '#0a84ff', v: txt }] };
+  });
+
+  /* 悬浮高亮 */
+  var hv = cv.__hover;
+  if(hv != null && pts[hv]){
+    var hx = X(hv), hy = Y(pts[hv].v);
+    ctx.strokeStyle = 'rgba(17,24,39,.20)'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(hx, P.t); ctx.lineTo(hx, P.t+ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = o.color || '#0a84ff'; ctx.stroke();
+    return;
+  }
+
+  var last = pts[pts.length-1];
+  var lx = X(pts.length-1), ly = Y(last.v);
+  ctx.textAlign = (lx > w - 54) ? 'right' : 'left';
+  ctx.font = '700 10px -apple-system,PingFang SC,sans-serif';
+  ctx.fillStyle = o.color || '#0a84ff';
+  ctx.fillText(axisText(last.v, t.step), lx > w-54 ? lx-6 : lx+6, ly - 7);
+}
+
+function drawBars(cv, pts, o){
+  o = o || {};
+  var P = {l:40, r:14, t:12, b:24};
+  var f = frame(cv), ctx = f.ctx, w = f.w, h = f.h;
+  var pw = w - P.l - P.r, ph = h - P.t - P.b;
+  if(pw <= 10 || ph <= 10 || !pts.length) return;
+
+  var t = niceTicks(0, Math.max.apply(null, pts.map(function(p){return p.v;})), 4);
+  var Y = function(v){ return P.t + ph - (v - t.lo)/(t.hi - t.lo)*ph; };
+
+  ctx.strokeStyle = '#f0f0f3'; ctx.lineWidth = 1;
+  t.ticks.forEach(function(v){
+    var y = Y(v);
+    ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(P.l+pw, y); ctx.stroke();
+    ctx.fillStyle = '#a1a1a6'; ctx.font = '10px -apple-system,PingFang SC,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(axisText(v, t.step), P.l-6, y+3);
+  });
+
+  var slot = pw / pts.length;
+  var bw = Math.max(3, Math.min(20, slot*0.6));
+  var base = Y(t.lo);
+
+  var bars = [];
+  pts.forEach(function(p,i){
+    var x = P.l + slot*(i+0.5) - bw/2;
+    var y = Y(p.v);
+    var hh = Math.max(1, base - y);
+    var col = o.color || '#0a84ff';
+    if(o.ramp){
+      var mn = Math.min.apply(null, pts.map(function(q){ return q.v; }));
+      var mx = Math.max.apply(null, pts.map(function(q){ return q.v; }));
+      col = ramp(mx > mn ? (p.v - mn)/(mx - mn) : .5, o.ramp);
+    }
+    if(o.hiColor && p.hi) col = o.hiColor;
+    var isHover = (cv.__hover === i);
+    ctx.fillStyle = hex2rgba(col, isHover ? 1 : .85);
+    ctx.beginPath();
+    if(ctx.roundRect){
+      ctx.roundRect(x, y, bw, hh, Math.min(3, bw/2));
+    }else{
+      ctx.rect(x, y, bw, hh);
+    }
+    ctx.fill();
+    if(isHover){
+      ctx.strokeStyle = hex2rgba('#111827', .55); ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    bars.push({ x: P.l + slot*(i+0.5), y: y, label: p.label, v: p.v, hiLabel: p.hiLabel });
+  });
+
+  if(o.baseline != null){
+    ctx.strokeStyle = '#b9c0cb'; ctx.lineWidth = 1; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(P.l, Y(o.baseline)); ctx.lineTo(P.l+pw, Y(o.baseline)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  var stepL = Math.max(1, Math.ceil(pts.length / Math.max(3, Math.floor(w/68))));
+  ctx.fillStyle = '#a1a1a6'; ctx.font = '10px -apple-system,PingFang SC,sans-serif'; ctx.textAlign = 'center';
+  pts.forEach(function(p,i){
+    if(i % stepL === 0 || i === pts.length-1){
+      var x = P.l + slot*(i+0.5);
+      ctx.fillText(p.label, Math.min(w-18, Math.max(18, x)), h-6);
+    }
+  });
+
+  cv.__hit = bars.map(function(b){
+    var txt = (o.fmt ? o.fmt(b.v, b) : b.v) + (o.unit || '');
+    return { x: b.x, y: b.y, label: b.hiLabel || b.label, rows: [{ c: o.color || '#d97706', v: txt }] };
+  });
+}
+
+function drawDual(cv, pts, o){
+  o = o || {};
+  var P = {l:44, r:46, t:12, b:24};
+  var f = frame(cv), ctx = f.ctx, w = f.w, h = f.h;
+  var pw = w - P.l - P.r, ph = h - P.t - P.b;
+  if(pw <= 10 || ph <= 10 || pts.length < 2) return;
+
+  var ta = niceTicks(0, Math.max.apply(null, pts.map(function(p){return p.a;})), 4);
+  var tb = niceTicks(Math.min.apply(null, pts.map(function(p){return p.b;})),
+                     Math.max.apply(null, pts.map(function(p){return p.b;})), 4);
+  var X = function(i){ return P.l + i/(pts.length-1)*pw; };
+  var YA = function(v){ return P.t + ph - (v - ta.lo)/(ta.hi - ta.lo)*ph; };
+  var YB = function(v){ return P.t + ph - (v - tb.lo)/(tb.hi - tb.lo)*ph; };
+
+  ctx.strokeStyle = '#f0f0f3'; ctx.lineWidth = 1;
+  ta.ticks.forEach(function(v){
+    var y = YA(v);
+    ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(P.l+pw, y); ctx.stroke();
+    ctx.fillStyle = '#a1a1a6'; ctx.font = '10px -apple-system,PingFang SC,sans-serif';
+    ctx.textAlign = 'right'; ctx.fillText(axisText(v, ta.step), P.l-6, y+3);
+    ctx.textAlign = 'left'; ctx.fillText(axisText(v, tb.step), P.l+pw+8, y+3);
+  });
+
+  ctx.strokeStyle = '#bf5af2'; ctx.lineWidth = 1.6; ctx.beginPath();
+  pts.forEach(function(p,i){ i?ctx.lineTo(X(i), YB(p.b)):ctx.moveTo(X(i), YB(p.b)); });
+  ctx.stroke();
+
+  var g = ctx.createLinearGradient(0, P.t, 0, P.t+ph);
+  g.addColorStop(0, hex2rgba('#0a84ff', .16));
+  g.addColorStop(1, hex2rgba('#0a84ff', .015));
+  ctx.beginPath();
+  pts.forEach(function(p,i){ i?ctx.lineTo(X(i), YA(p.a)):ctx.moveTo(X(i), YA(p.a)); });
+  ctx.lineTo(P.l+pw, YA(ta.lo)); ctx.lineTo(P.l, YA(ta.lo)); ctx.closePath();
+  ctx.fillStyle = g; ctx.fill();
+
+  ctx.strokeStyle = '#0a84ff'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach(function(p,i){ i?ctx.lineTo(X(i), YA(p.a)):ctx.moveTo(X(i), YA(p.a)); });
+  ctx.stroke();
+
+  var hv = cv.__hover;
+  if(hv != null && pts[hv] != null){
+    var hx2 = X(hv);
+    ctx.strokeStyle = 'rgba(17,24,39,.20)'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(hx2, P.t); ctx.lineTo(hx2, P.t+ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(hx2, YA(pts[hv].a), 4.5, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#0a84ff'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx2, YB(pts[hv].b), 4, 0, Math.PI*2); ctx.fillStyle = '#bf5af2'; ctx.fill();
+  }
+
+  cv.__hit = pts.map(function(p,i){
+    return {
+      x: X(i), y: YA(p.a), label: p.label,
+      rows: [
+        { c:'#0a84ff', v:'累计油费 ¥' + tf(Math.round(p.a)) },
+        { c:'#bf5af2', v:'总里程 ' + tf(p.b) + ' km' }
+      ]
+    };
+  });
+
+  var stepL = Math.max(1, Math.ceil(pts.length / Math.max(3, Math.floor(w/68))));
+  ctx.fillStyle = '#a1a1a6'; ctx.font = '10px -apple-system,PingFang SC,sans-serif'; ctx.textAlign = 'center';
+  pts.forEach(function(p,i){
+    if(i % stepL === 0 || i === pts.length-1){
+      ctx.fillText(p.label, Math.min(w-18, Math.max(18, X(i))), h-6);
+    }
+  });
+}
+
+/* ---------- 图表数据 ---------- */
+function seriesPrice(){
+  return enrich().map(function(r){
+    return { label: fmtMD(r.date), v: r.price };
+  }).filter(function(p){ return p.v > 0; });
+}
+function seriesCons(){
+  var list = enrich().filter(function(r){ return r.cons != null && r.cons > 0; });
+  return list.map(function(r){ return { label: fmtMD(r.date), v: r.cons }; });
+}
+function seriesMonthly(){
+  var rs = enrich(), map = {}, order = [];
+  rs.forEach(function(r){
+    var k = r.date.slice(0,7);
+    if(!map[k]){ map[k] = { amt:0, lit:0 }; order.push(k); }
+    map[k].amt += r.amt; map[k].lit += r.lit;
+  });
+  order.sort();
+  return order.map(function(k){ return { label: fmtYM(k), v: map[k].amt }; });
+}
+function seriesCum(){
+  var rs = enrich(), a = 0;
+  return rs.map(function(r){
+    a += r.amt;
+    return { label: fmtMD(r.date), a: a, b: r.odo };
+  });
+}
+function pct(arr, p){
+  if(!arr.length) return 0;
+  var s = arr.slice().sort(function(x,y){ return x-y; });
+  var idx = Math.min(s.length-1, Math.max(0, Math.round((s.length-1)*p)));
+  return s[idx];
+}
+
+/* ---------- 图表注册 ---------- */
+function initCharts(){
+  reg('cvPrice', function(cv){
+    var pts = seriesPrice();
+    var vals = pts.map(function(p){ return p.v; });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    setText('priceSp', '区间 ¥' + n2(lo) + ' – ¥' + n2(hi));
+    drawLine(cv, pts, { color:'#0a84ff', min: lo - 0.3, max: hi + 0.3,
+      fmt: function(v){ return '¥' + n2(v) + '/L'; } });
+  });
+  reg('cvCons', function(cv){
+    var pts = seriesCons();
+    var s = stats();
+    setText('consSp', pts.length ? '均值 ' + n2(s.cons) + ' L/100km' : '暂无');
+    drawBars(cv, pts, { color:'#bf5af2', baseline: s.cons,
+      fmt: function(v){ return n2(v) + ' L/100km'; } });
+  });
+  reg('cvMon', function(cv){
+    var pts = seriesMonthly();
+    var maxP = 0;
+    pts.forEach(function(p){ if(p.v > maxP) maxP = p.v; });
+    var total = pts.reduce(function(a,p){ return a+p.v; }, 0);
+    setText('monSp', pts.length ? '共 ' + pts.length + ' 个月 · 月均 ¥' + Math.round(total/pts.length) : '暂无');
+    drawBars(cv, pts, { ramp:RAMP_ORANGE,
+      fmt: function(v){ return '¥' + tf(Math.round(v)); } });
+  });
+  reg('cvCum', function(cv){
+    drawDual(cv, seriesCum(), {});
+  });
+  reg('cvTank', function(cv){
+    var pts = enrich().filter(function(r){ return r.after != null; })
+      .map(function(r){ return { label: fmtMD(r.date), v: r.after }; });
+    if(!pts.length){ setText('tankSp','暂无'); return; }
+    var mx = 0; pts.forEach(function(p){ if(p.v > mx) mx = p.v; });
+    setText('tankSp', '最近 ' + n1(pts[pts.length-1].v) + ' L');
+    drawLine(cv, pts, { color:'#30b0c7', min:0, max:TANK, area:true, baseline:TANK*0.2,
+      fmt: function(v){ return n1(v) + ' L · ' + Math.round(v/TANK*100) + '%'; } });
+  });
+  reg('cvHist', function(cv){
+    var bins = priceHistogram();
+    if(!bins.length){ setText('histSp','样本不足'); return; }
+    var mxN = 0; bins.forEach(function(b){ if(b.v > mxN) mxN = b.v; });
+    setText('histSp', bins.length + ' 个区间 · 最多 ' + mxN + ' 次');
+    drawBars(cv, bins, { ramp:RAMP_BLUE, fmt: function(v){ return v + ' 次'; } });
+  });
+}
+function renderCharts(){
+  CHARTS.forEach(function(c){
+    var cv = document.getElementById(c.id);
+    if(!cv) return;
+    cv.__paint = c.fn;
+    cv.__hover = null;
+    c.fn(cv);
+  });
+  hideTip();
+}
+
+/* ---------- 图表悬浮提示 ---------- */
+function tipNode(){
+  var t = document.createElement('div');
+  if(!t) return null;
+  t.id = 'chartTip';
+  t.className = 'ctip';
+  if(document.body) document.body.appendChild(t);
+  return t;
+}
+function hideTip(){
+  var t = document.getElementById('chartTip');
+  if(t && t.classList) t.classList.remove('on');
+}
+function clearHover(cv){
+  cv.__hover = null;
+  if(cv.__paint) cv.__paint(cv);
+  hideTip();
+}
+function onHover(cv, clientX){
+  if(settings.tip === false) return;
+  if(!cv.__hit || !cv.__hit.length) return;
+  if(!cv.getBoundingClientRect) return;
+  var rect = cv.getBoundingClientRect();
+  var px = clientX - rect.left;
+  var best = -1, bd = 1e9;
+  cv.__hit.forEach(function(h,i){
+    var d = Math.abs(h.x - px);
+    if(d < bd){ bd = d; best = i; }
+  });
+  if(best < 0) return;
+  var gap = cv.__hit.length > 1 ? Math.abs(cv.__hit[1].x - cv.__hit[0].x) : 30;
+  var thr = Math.max(12, Math.min(32, gap * 0.62));
+  if(bd > thr){ if(cv.__hover != null) clearHover(cv); return; }
+
+  if(cv.__hover !== best){
+    cv.__hover = best;
+    if(cv.__paint) cv.__paint(cv);
+  }
+
+  var h = cv.__hit[best];
+  var t = document.getElementById('chartTip');
+  if(!t) t = tipNode();
+  if(!t) return;
+  var html = '<b>' + h.label + '</b>';
+  h.rows.forEach(function(r){
+    html += '<div class="r"><span class="sw" style="background:' + r.c + '"></span><span>' + r.v + '</span></div>';
+  });
+  t.innerHTML = html;
+  t.classList.add('on');
+
+  var tw = t.offsetWidth || 108, th = t.offsetHeight || 42;
+  var vw = (window.innerWidth || 360), vh = (window.innerHeight || 640);
+  var left = rect.left + h.x + 14;
+  var top = rect.top + h.y - th / 2;
+  if(left + tw > vw - 8) left = rect.left + h.x - tw - 14;
+  if(left < 8) left = 8;
+  if(top < 8) top = 8;
+  if(top + th > vh - 8) top = vh - th - 8;
+  t.style.left = Math.round(left) + 'px';
+  t.style.top = Math.round(top) + 'px';
+}
+function bindHover(){
+  CHARTS.forEach(function(c){
+    var cv = document.getElementById(c.id);
+    if(!cv || cv.__bound || !cv.addEventListener) return;
+    cv.__bound = true;
+    cv.addEventListener('mousemove', function(e){ onHover(cv, e.clientX); });
+    cv.addEventListener('mouseleave', function(){ clearHover(cv); });
+    cv.addEventListener('touchstart', function(e){
+      if(e.touches && e.touches[0]) onHover(cv, e.touches[0].clientX);
+    }, { passive:true });
+    cv.addEventListener('touchmove', function(e){
+      if(e.touches && e.touches[0]) onHover(cv, e.touches[0].clientX);
+    }, { passive:true });
+    cv.addEventListener('touchend', function(){
+      clearTimeout(cv.__tt);
+      cv.__tt = setTimeout(function(){ clearHover(cv); }, 2000);
+    });
+  });
+}
+
+/* ========================================================
+   7. 智能分析
+   ======================================================== */
+/* 按里程加权的窗口油耗，避开单笔加油量波动 */
+function windowStats(rs, from, to){
+  var sel = rs.filter(function(r){ return r.date >= from && r.date <= to; });
+  if(sel.length < 2) return null;
+  var dist = sel[sel.length-1].odo - sel[0].odo;
+  if(dist <= 0) return null;
+  var lit = 0, amt = 0;
+  for(var i=1;i<sel.length;i++){ lit += sel[i].lit; amt += sel[i].amt; }
+  return { dist:dist, cons: lit/dist*100, amt: amt, n: sel.length, from: sel[0].date, to: sel[sel.length-1].date };
+}
+
+function buildInsights(){
+  var rs = enrich();
+  var s = stats();
+  var out = [];
+  if(!rs.length) return out;
+
+  var consList = rs.filter(function(r){ return r.cons != null && r.cons > 0; });
+  var consArr = consList.map(function(r){ return r.cons; });
+  var med = median(consArr);
+  var distArr = consList.map(function(r){ return r.dist; }).filter(function(d){ return d > 50; });
+  var medDist = median(distArr);
+
+  /* 可疑段：油耗远低于中位数，多为长途或电动占比高的区间，也可能是漏记 */
+  var lowLimit = med * 0.55;
+  var suspects = consList.filter(function(r){ return r.cons < lowLimit; });
+  var missSuspects = suspects.filter(function(r){ return medDist > 0 && r.dist > medDist * 1.8; });
+  var valid = consList.filter(function(r){ return r.cons >= lowLimit; });
+
+  /* 油耗趋势：近 90 天 vs 前 90 天，按里程加权 */
+  var d0 = parseYmd(s.last);
+  var curr = windowStats(rs, ymd(addDays(d0,-90)), ymd(d0));
+  var prev = windowStats(rs, ymd(addDays(d0,-180)), ymd(addDays(d0,-90)));
+  var dirtyWindow = missSuspects.some(function(r){ return curr && r.date >= curr.from && r.date <= curr.to; });
+
+  if(curr){
+    if(prev && prev.cons > 0){
+      var chg = (curr.cons - prev.cons)/prev.cons*100;
+      var flat = Math.abs(chg) < 6;
+      out.push({
+        tone: dirtyWindow ? 'info' : (flat ? 'good' : (chg > 0 ? 'warn' : 'good')),
+        tag: '趋势',
+        title: '近 90 天加权油耗 ' + n2(curr.cons) + ' L/100km，比前 90 天 ' + (flat ? '基本持平' : (chg > 0 ? '上升 ' : '下降 ') + n1(Math.abs(chg)) + '%'),
+        body: '前 90 天为 ' + n2(prev.cons) + ' L/100km，全周期 ' + n2(s.cons) + '。' +
+          (dirtyWindow ? '这个窗口里有疑漏记的里程，数值偏低，补录后再看趋势才准。' :
+           (flat ? '两段用车强度接近，车况稳定。' :
+            (chg > 0 ? '近期油耗抬头，先查胎压和短途冷启动，再看是否需要清积碳。' : '油耗在往下走，长途或纯电占比应该提高了。')))
+      });
+    }else{
+      out.push({
+        tone:'info', tag:'趋势',
+        title:'近 90 天加权油耗 ' + n2(curr.cons) + ' L/100km（' + tf(curr.dist) + ' km / ' + curr.n + ' 次）',
+        body:'历史跨度不足 180 天，暂时只能算这一段。全周期均值 ' + n2(s.cons) + ' L/100km。'
+      });
+    }
+  }
+
+  /* 每公里成本与月度支出 */
+  if(s.kmCost != null){
+    var dayKm = s.dist / s.days;
+    var monthCost = dayKm * 30 * s.kmCost;
+    out.push({
+      tone:'info', tag:'成本',
+      title:'每公里 ¥' + n2(s.kmCost) + '，按当前强度每月油费约 ¥' + tf(Math.round(monthCost)),
+      body:'统计期日均 <b>' + n1(dayKm) + ' km</b>，月均约 ' + tf(Math.round(dayKm*30)) + ' km。' +
+        '按同级燃油车 8 L/100km、¥7.1/L 估算约 ¥0.57/km，这台车每公里少花约 <b>¥' + n2(0.57 - s.kmCost) + '</b>。口径只含油费，未计充电、保养和保险。'
+    });
+  }
+
+  /* 单价位置 */
+  var prices = rs.map(function(r){ return r.price; }).filter(function(v){ return v > 0; });
+  if(prices.length >= 6){
+    var lastP = prices[prices.length-1];
+    var pLo = Math.min.apply(null, prices), pHi = Math.max.apply(null, prices);
+    var rank = prices.filter(function(v){ return v <= lastP; }).length / prices.length * 100;
+    var posTxt = rank >= 75 ? '处在历史偏高位置' : (rank <= 25 ? '处在历史偏低位置' : '处于历史中枢');
+    out.push({
+      tone: rank >= 75 ? 'warn' : (rank <= 25 ? 'good' : 'info'),
+      tag:'油价',
+      title:'最近入手 ¥' + n2(lastP) + '/L，' + posTxt + '（历史 ¥' + n2(pLo) + '–¥' + n2(pHi) + '）',
+      body:'按实付金额折算，' + Math.round(rank) + '% 的记录单价低于这次。' +
+        (rank >= 75 ? '如果油还够用，可以等调价窗口再补。' : (rank <= 25 ? '这个价位值得把油箱加满。' : '随行就市，按需加即可。'))
+    });
+  }
+
+  /* 加油习惯 */
+  var amts = rs.map(function(r){ return r.amt; });
+  var aLow = pct(amts, 0.1), aHigh = pct(amts, 0.9);
+  var fullCount = rs.filter(function(r){ return r.full === true; }).length;
+  out.push({
+    tone:'warn', tag:'习惯',
+    title: rs.length + ' 次加油里只有 ' + fullCount + ' 次加满，八成金额落在 ¥' + Math.round(aLow) + '–¥' + Math.round(aHigh),
+    body:'固定金额加油时，每次的油量随单价浮动，单笔油耗会被放大或缩小；' +
+      '改成「加满即停」，满箱法算出的每笔油耗才可信，也更容易发现车况变化。'
+  });
+
+  /* 满箱法：两次加满之间的真实油耗 */
+  var fi = fullIntervals();
+  if(fi.length){
+    var fiCons = fi.map(function(x){ return x.cons; });
+    var fiAvg = sum(fi.map(function(x){ return x.lit; })) / sum(fi.map(function(x){ return x.dist; })) * 100;
+    var best = fi.slice().sort(function(a,b){ return a.cons - b.cons; })[0];
+    var worst = fi.slice().sort(function(a,b){ return b.cons - a.cons; })[0];
+    out.push({
+      tone:'good', tag:'满箱法',
+      title:'满箱法实测油耗 ' + n2(fiAvg) + ' L/100km（' + fi.length + ' 个完整区间）',
+      body:'从一次加满到下一次加满，中间加多少、跑多远都是实测，比单笔估算可靠。最好的一段 ' +
+        n2(best.cons) + '（' + fmtMD(best.to) + ' 前），最差 ' + n2(worst.cons) + '（' + fmtMD(worst.to) +
+        ' 前）。估算值 ' + n2(s.cons) + ' 与实测差 <b>' + n2(Math.abs(s.cons - fiAvg)) + '</b>，说明记录质量不错。'
+    });
+  }
+
+  /* 下次加油预测 */
+  var fc = forecast();
+  if(fc){
+    out.push({
+      tone: fc.overdue > 0 ? 'warn' : 'info', tag:'预测',
+      title: fc.overdue > 0
+        ? '按推算 ' + fmtMD(fc.date) + ' 前后就该加油，已过去 ' + fc.overdue + ' 天'
+        : '约 ' + fmtMD(fc.date) + ' 前后需要加油（还有 ' + fc.days + ' 天）',
+      body: '按日均 ' + n1(fc.dayKm) + ' km、油耗 ' + n2(s.cons) + ' L/100km、加油后剩 ' + n1(fc.after) +
+        ' L 推算，跑到剩 20% 约 ' + fc.days + ' 天，届时里程约 ' + tf(fc.odo) + ' km。' +
+        (fc.overdue > 0 ? '如果确实加过油，建议补记一笔，否则油耗和成本都会算偏。' :
+         '如果这段时间有调价窗口，提前一天加满更划算。')
+    });
+  }
+
+  /* 数据质量 */
+  if(missSuspects.length){
+    var top = missSuspects.slice().sort(function(a,b){ return b.dist - a.dist; }).slice(0,3);
+    var txt = top.map(function(r){
+      return fmtMD(r.date) + ' 跑 ' + tf(r.dist) + ' km 只加 ' + n2(r.lit) + ' L';
+    }).join('；');
+    out.push({
+      tone:'warn', tag:'数据',
+      title:'有 ' + missSuspects.length + ' 段里程长但加油量偏少，最可能漏记过加油',
+      body: txt + '。若中间确实加过油没记，这几段油耗（低至 ' + n2(Math.min.apply(null, missSuspects.map(function(r){return r.cons;}))) +
+        ' L/100km）就不能用，补录后重新计算才准。'
+    });
+  }else if(suspects.length){
+    out.push({
+      tone:'info', tag:'数据',
+      title:'有 ' + suspects.length + ' 段油耗明显低于均值，属正常的长途或纯电段',
+      body:'这些段落的里程不短、加油量却少，多是电动行驶占比高。统计时已把它们排除在趋势判断之外，不影响全周期均值。'
+    });
+  }
+
+  /* 波动（只用有效记录） */
+  if(valid.length >= 6){
+    var mx = Math.max.apply(null, valid.map(function(r){ return r.cons; }));
+    var mn = Math.min.apply(null, valid.map(function(r){ return r.cons; }));
+    if(mn > 0 && mx/mn > 1.6){
+      out.push({
+        tone:'info', tag:'波动',
+        title:'单笔油耗在 ' + n2(mn) + '–' + n2(mx) + ' L/100km 之间跳动，最高是最低的 ' + n1(mx/mn) + ' 倍',
+        body:'这是"亮灯才加、每次只加 20 多升"造成的口径波动，不是车况波动。判断车况看累计均值 ' + n2(s.cons) + '，比单笔可靠得多。'
+      });
+    }
+  }
+  return out;
+}
+
+function renderInsights(){
+  var box = document.getElementById('insBox');
+  var list = buildInsights();
+  var s = stats();
+  var toneColor = { good:'#0f9d58', warn:'#dc2626', info:'#2563eb' };
+
+  var head = '统计 ' + s.count + ' 次加油、' + s.days + ' 天，共跑 ' + tf(s.dist) + ' km，油费 ¥' + tf(Math.round(s.amount)) +
+    '。平均油耗 ' + n2(s.cons) + ' L/100km，每公里 ¥' + n2(s.kmCost) + '。';
+  var html = '<div class="ins-sum">' + head + '</div>';
+
+  list.forEach(function(it){
+    html += '<div class="ins-item">' +
+      '<span class="bar" style="background:' + (toneColor[it.tone] || '#64748b') + '"></span>' +
+      '<span class="bd">' +
+        '<span class="ti"><span>' + it.title + '</span><span class="tagx">' + it.tag + '</span></span>' +
+        '<span class="tx">' + it.body + '</span>' +
+      '</span>' +
+    '</div>';
+  });
+
+  if(!list.length){
+    html += '<div class="ins-item"><span class="tx">记录还太少，先记 3 次以上再来看分析。</span></div>';
+  }
+  box.innerHTML = html;
+}
+
+function buildBrief(){
+  var s = stats();
+  var rs = enrich();
+  var lines = [];
+  lines.push('我在用加油记录工具，车型是插电混动，加 92# 汽油，广东茂名。');
+  lines.push('统计区间 ' + s.first + ' 至 ' + s.last + '，共 ' + s.count + ' 次加油。');
+  lines.push('总行驶 ' + s.dist + ' km，总油量 ' + n2(s.liters) + ' L，实付合计 ¥' + n2(s.amount) + '，累计优惠 ¥' + n2(s.disc) + '。');
+  lines.push('平均油耗 ' + n2(s.cons) + ' L/100km，每公里油费 ¥' + n2(s.kmCost) + '，平均单价 ¥' + n2(s.avgPrice) + '/L。');
+  var fi = fullIntervals();
+  if(fi.length){
+    var fiAvg = sum(fi.map(function(x){ return x.lit; })) / sum(fi.map(function(x){ return x.dist; })) * 100;
+    lines.push('满箱法实测油耗 ' + n2(fiAvg) + ' L/100km（' + fi.length + ' 个完整区间）。');
+  }
+  lines.push('');
+  lines.push('明细（日期,总里程,加油量,实付）：');
+  rs.forEach(function(r){
+    lines.push(r.date + ',' + r.odo + ',' + n2(r.lit) + ',' + n2(r.amt));
+  });
+  lines.push('');
+  lines.push('请帮我分析：1）油耗是否正常、有无异常段需要补录；2）加油习惯（固定金额 vs 加满）还有多少省钱空间；3）按近 3 个月用车强度，未来 3 个月的油费预算。');
+  return lines.join('\n');
+}
+
+/* ========================================================
+   8. 记录列表
+   ======================================================== */
+function renderList(){
+  var box = document.getElementById('recList');
+  var rs = enrich(sortedAll());
+  var byId = {};
+  rs.forEach(function(r){ byId[r.id] = r; });
+
+  var list = sortedAll().slice().sort(function(a,b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return b.odo - a.odo;
+  });
+
+  /* 关键字过滤（列表独立于上方时间筛选，默认全年全量） */
+  var kw = (keyword || '').trim().toLowerCase();
+  if(kw){
+    list = list.filter(function(x){
+      return ([x.date, x.station || '', x.note || '', x.fuel || '', String(x.odo),
+        (x.remain != null ? x.remain + '%' : '')].join(' ')).toLowerCase().indexOf(kw) >= 0;
+    });
+  }
+  visibleIds = list.map(function(x){ return x.id; });
+
+  setText('recCount', list.length + ' 笔' + (kw ? '（筛选中）' : ''));
+
+  if(!list.length){
+    box.innerHTML = '<div class="empty">' + (kw ? '没找到匹配的记录' : '还没有记录，点右下角 + 记第一笔。') + '</div>';
+    updateToolbar();
+    return;
+  }
+
+  var html = '';
+  var prevY = null;
+  list.forEach(function(r0){
+    var ry = r0.date.slice(0,4);
+    if(ry !== prevY){
+      html += '<div class="yr"><em></em><span>' + ry + ' 年</span></div>';
+      prevY = ry;
+    }
+    var r = byId[r0.id] || {};
+    var p = r0.date.split('-');
+    var picked = SEL.indexOf(r0.id) >= 0;
+    html += '<div class="rec' + (picked ? ' picked' : '') + '" data-id="' + r0.id + '">' +
+      '<div class="rec-h">' +
+        '<input type="checkbox" class="rec-sel" data-sel="' + r0.id + '"' + (picked ? ' checked' : '') + '>' +
+        '<span class="rec-day"><span class="mm">' + (+p[1]) + '月</span><span class="dd">' + (+p[2]) + '</span></span>' +
+        '<span class="rec-main">' +
+          '<span class="rec-l1">' +
+            '<span class="lit">' + n2(r0.lit) + ' L</span>' +
+            '<span class="amt">¥' + n2(r0.amt) + '</span>' +
+            (r0.full ? '<span class="tag ok">已加满</span>' :
+              (r0.remain != null ? '<span class="tag' + (r0.remain <= 10 ? ' low' : '') + '">余' + r0.remain + '%</span>' : '')) +
+            (r0.fuel ? '<span class="tag">' + esc(r0.fuel) + '</span>' : '') +
+          '</span>' +
+          '<span class="rec-l2">' +
+            '总里程 ' + tf(r0.odo) + ' km' +
+            (r.dist != null ? '<span class="sep">|</span>本程 ' + tf(r.dist) + ' km' : '') +
+            (r.cons != null ? '<span class="sep">|</span>' + n2(r.cons) + ' L/100km' : '') +
+            (r0.station ? '<span class="sep">|</span>' + esc(r0.station) : '') +
+          '</span>' +
+        '</span>' +
+        '<span class="chev">⌄</span>' +
+      '</div>' +
+      '<div class="rec-b">' +
+        '<div class="kv">' +
+          '<span class="c"><span class="k">实付单价</span><span class="v">' + (r.price != null ? '¥' + n2(r.price) : '—') + '</span></span>' +
+          '<span class="c"><span class="k">每公里油费</span><span class="v">' + (r.kmCost != null ? '¥' + n2(r.kmCost) : '—') + '</span></span>' +
+          '<span class="c"><span class="k">本次行驶</span><span class="v">' + (r.dist != null ? tf(r.dist) + ' km' : '首笔') + '</span></span>' +
+          '<span class="c"><span class="k">距上次</span><span class="v">' + (r.gapDays != null ? r.gapDays + ' 天' : '—') + '</span></span>' +
+          '<span class="c"><span class="k">加油前余量</span><span class="v">' + (r0.remain != null ? r0.remain + '%' : '—') + '</span></span>' +
+          '<span class="c"><span class="k">加完后油量</span><span class="v">' + (r.after != null ? n1(r.after) + ' L·' + Math.round(r.after / TANK * 100) + '%' : '—') + '</span></span>' +
+        '</div>' +
+        (r0.note ? '<div class="rec-note">' + esc(r0.note) + '</div>' : '') +
+        (r0.photo ? '<div class="thumb"><span class="ph" data-photo="' + r0.id + '"><img src="' + r0.photo + '" alt="小票"></span></div>' : '') +
+        '<div class="acts">' +
+          '<button class="btn ghost" data-edit="' + r0.id + '">修改</button>' +
+          '<button class="btn warn" data-del="' + r0.id + '">删除</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  });
+  box.innerHTML = html;
+  updateToolbar();
+}
+
+/* ---------- 列表选择与批量导出 ---------- */
+function updateToolbar(){
+  var n = SEL.length;
+  setText('selCnt', '已选 ' + n + ' 条');
+  var b1 = document.getElementById('expSel');
+  var b2 = document.getElementById('delSel');
+  var all = document.getElementById('selAll');
+  if(b1) b1.disabled = n === 0;
+  if(b2) b2.disabled = n === 0;
+  if(all){
+    var full = visibleIds.length > 0 && visibleIds.every(function(id){ return SEL.indexOf(id) >= 0; });
+    all.checked = full;
+    all.indeterminate = !full && n > 0;
+  }
+}
+function toggleSel(id, on){
+  var i = SEL.indexOf(id);
+  if(on && i < 0) SEL.push(id);
+  if(!on && i >= 0) SEL.splice(i, 1);
+  var row = document.querySelector('.rec[data-id="' + id + '"]');
+  if(row) row.classList.toggle('picked', on);
+  updateToolbar();
+}
+function exportSelected(){
+  if(!SEL.length){ toast('先勾选要导出的记录'); return; }
+  exportCsv(SEL.slice());
+}
+function deleteSelected(){
+  if(!SEL.length){ toast('先勾选要删除的记录'); return; }
+  if(!confirm('确定删除选中的 ' + SEL.length + ' 条记录？此操作不可撤销')) return;
+  var ids = SEL.slice();
+  records = records.filter(function(x){ return ids.indexOf(x.id) < 0; });
+  SEL = [];
+  save(); renderAll();
+  toast('已删除 ' + ids.length + ' 条');
+}
+
+/* ========================================================
+   9. 记账表单
+   ======================================================== */
+var editingId = null;
+var editingRec = null;
+var fullState = false;
+var trioOrder = [];
+var TRIO = { amt:'fAmt', lit:'fLit', price:'fPrice' };
+
+function $(id){ return document.getElementById(id); }
+function readNum(id){ var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+function roundTo(v, dp){ var m = Math.pow(10, dp); return Math.round(v*m)/m; }
+
+/* 找出相邻记录：小于该里程的最近一条、大于该里程的最近一条 */
+function neighbours(odo){
+  var prev = null, next = null;
+  records.forEach(function(x){
+    if(editingId && x.id === editingId) return;
+    if(x.odo < odo){
+      if(!prev || x.odo > prev.odo) prev = x;
+    }else if(x.odo > odo){
+      if(!next || x.odo < next.odo) next = x;
+    }
+  });
+  return { prev: prev, next: next };
+}
+
+/* ---------- 金额 / 升数 / 单价 三者联动 ---------- */
+function onTrioEdit(key){
+  if(trioOrder[0] !== key) trioOrder = [key, trioOrder[0]].filter(Boolean);
+  var a = trioOrder[1], b = trioOrder[0];
+  if(!a){ liveAuto(); return; }
+
+  var va = readNum(TRIO[a]), vb = readNum(TRIO[b]);
+  if(va == null || vb == null || va <= 0 || vb <= 0){ liveAuto(); return; }
+
+  var pair = [a, b].sort().join('+');
+  var target = null, val = null, txt = '';
+
+  if(pair === 'amt+lit'){
+    target = 'price'; val = readNum(TRIO.amt) / readNum(TRIO.lit);
+    txt = '已按「金额 ÷ 升数」算出单价';
+  }else if(pair === 'amt+price'){
+    target = 'lit'; val = readNum(TRIO.amt) / readNum(TRIO.price);
+    txt = '已按「金额 ÷ 单价」算出加油量';
+  }else if(pair === 'lit+price'){
+    target = 'amt'; val = readNum(TRIO.lit) * readNum(TRIO.price);
+    txt = '已按「升数 × 单价」算出金额';
+  }
+
+  if(target && isFinite(val) && val > 0){
+    var dp = target === 'price' ? 3 : 2;
+    $(TRIO[target]).value = roundTo(val, dp);
+    var unit = target === 'price' ? ' 元/L' : (target === 'lit' ? ' L' : ' 元');
+    $( 'trioHint' ).textContent = txt + '：' + roundTo(val, dp) + unit;
+    $( 'trioHint' ).style.color = '#0f9d58';
+  }
+  liveAuto();
+}
+
+/* ---------- 自动计算区 ---------- */
+function liveAuto(){
+  var odo = readNum('fOdo');
+  var lit = readNum('fLit');
+  var distEl = $('aDist'), consEl = $('aCons'), prevEl = $('aPrev');
+  distEl.className = 'v'; consEl.className = 'v';
+
+  if(odo != null && odo > 0){
+    var nb = neighbours(odo);
+    var dupRec = null;
+    records.forEach(function(x){
+      if(!(editingId && x.id === editingId) && Math.abs(x.odo - odo) < 1) dupRec = x;
+    });
+    if(dupRec){
+      prevEl.textContent = dupRec.date + ' · ' + tf(dupRec.odo);
+      distEl.textContent = '里程重复';
+      distEl.className = 'v bad';
+      consEl.textContent = '—';
+    }else if(nb.prev){
+      prevEl.textContent = fmtMD(nb.prev.date) + ' · ' + tf(nb.prev.odo);
+      var d = Math.round(odo - nb.prev.odo);
+      distEl.textContent = tf(d) + ' km';
+      if(lit != null && lit > 0 && d > 0){
+        var c = lit / d * 100;
+        consEl.textContent = n2(c);
+        consEl.className = 'v' + (c > 8 ? ' bad' : '');
+      }else{
+        consEl.textContent = '—';
+      }
+    }else{
+      prevEl.textContent = '无更早记录';
+      distEl.textContent = '—'; consEl.textContent = '—';
+    }
+  }else{
+    prevEl.textContent = records.length ? '先填里程' : '首笔';
+    distEl.textContent = '—'; consEl.textContent = '—';
+  }
+
+  $('remainVal').textContent = $('fRemain').value + '%';
+  $('fRemain').style.setProperty('--p', $('fRemain').value + '%');
+
+  /* 加完后油量：60L 油箱，加油前余量 + 本次加油量 */
+  var afterEl = $('aAfter');
+  var remainPct = parseFloat($('fRemain').value);
+  var before = TANK * remainPct / 100;
+  var afterLit = fullState ? TANK : Math.min(TANK, before + (lit || 0));
+  var afterPct = Math.round(afterLit / TANK * 1000) / 10;
+  if(fullState){
+    afterEl.textContent = '60 L · 已满';
+  }else if(lit != null && lit > 0){
+    afterEl.textContent = n1(afterLit) + ' L · ' + afterPct + '%';
+  }else{
+    afterEl.textContent = n1(before) + ' L（待填加油量）';
+  }
+}
+
+function setFull(v){
+  fullState = v;
+  var segs = document.querySelectorAll('#segFull span');
+  Array.prototype.forEach.call(segs, function(s){
+    s.classList.toggle('on', (s.getAttribute('data-full') === '1') === v);
+  });
+}
+
+/* 小票缩略图 */
+function renderThumb(){
+  var box = document.getElementById('thumbBox');
+  if(!box) return;
+  if(!photoDraft){ box.innerHTML = ''; return; }
+  box.innerHTML = '<span class="ph"><img src="' + photoDraft + '" alt="小票"><span class="del" id="delPhoto">✕</span></span>';
+}
+
+/* 图片压缩到宽 720、JPEG 0.72，避免把本地存储撑爆 */
+function compressImage(file, cb){
+  if(!file || !/^image\//.test(file.type)){ cb(null); return; }
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var max = 720, w = img.width || max, h = img.height || max;
+      if(w > max){ h = Math.round(h * max / w); w = max; }
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var cx = c.getContext('2d');
+      cx.drawImage(img, 0, 0, w, h);
+      var url = '';
+      try{ url = c.toDataURL('image/jpeg', 0.72); }catch(err){ url = e.target.result; }
+      cb(url);
+    };
+    img.onerror = function(){ cb(null); };
+    img.src = e.target.result;
+  };
+  reader.onerror = function(){ cb(null); };
+  reader.readAsDataURL(file);
+}
+
+function openLightbox(src){
+  var lb = document.getElementById('lightbox');
+  var im = document.getElementById('lightboxImg');
+  if(!lb || !im) return;
+  im.src = src;
+  lb.classList.add('on');
+}
+
+/* 把备注里旧格式的状态前缀去掉，状态改由字段承载 */
+function cleanNote(n){
+  if(!n) return '';
+  n = n.replace(/^(已加满|未加满)\s*·?\s*/, '');
+  n = n.replace(/余\s*\d+\s*%/g, '');
+  n = n.replace(/··/g, '·').replace(/^·+/, '').replace(/·+$/, '');
+  return n.trim();
+}
+
+function openSheet(id){
+  editingId = id || null;
+  editingRec = id ? (records.filter(function(x){ return x.id === id; })[0] || null) : null;
+  trioOrder = [];
+  var r = editingRec;
+
+  $('sheetTitle').textContent = r ? '修改记录' : '记一笔加油';
+  $('fDate').value = r ? r.date : ymd(new Date());
+  $('fOdo').value = r ? r.odo : '';
+  $('fAmt').value = r ? r.amt : '';
+  $('fLit').value = r ? r.lit : '';
+  $('fPrice').value = (r && r.lit > 0) ? roundTo(r.amt/r.lit, 3) : '';
+  $('fRemain').value = (r && typeof r.remain === 'number') ? r.remain : 35;
+  setFull(r ? r.full === true : false);
+  $('fStation').value = r ? (r.station || '') : '';
+  var rf = (r && r.fuel) ? r.fuel : settings.fuel;
+  $('fFuel').value = (['92#','95#','98#','0#'].indexOf(rf) >= 0) ? rf : '其他';
+  $('fNote').value = r ? cleanNote(r.note) : '';
+  photoDraft = (r && r.photo) ? r.photo : null;
+  renderThumb();
+  $('moreBox').classList.toggle('on', !!(r && (r.station || r.photo || cleanNote(r.note))));
+  $('trioHint').textContent = '金额、升数、单价填任意两个，第三个自动算出。';
+  $('trioHint').style.color = '#8b93a1';
+  $('formErr').className = 'err';
+
+  liveAuto();
+  $('mask').classList.add('on');
+  $('sheet').classList.add('on');
+}
+function closeSheet(){
+  $('mask').classList.remove('on');
+  $('sheet').classList.remove('on');
+  editingId = null;
+  editingRec = null;
+}
+function showErr(msg){
+  var e = $('formErr');
+  e.textContent = msg; e.className = 'err on';
+}
+
+function saveRec(){
+  var date = $('fDate').value;
+  var odo = readNum('fOdo');
+  var amt = readNum('fAmt');
+  var lit = readNum('fLit');
+  var price = readNum('fPrice');
+  var remain = parseFloat($('fRemain').value);
+
+  if(amt == null && lit != null && price != null && price > 0) amt = lit * price;
+  if(lit == null && amt != null && price != null && price > 0) lit = amt / price;
+
+  if(!date) return showErr('请选择加油日期');
+  if(!(lit > 0)) return showErr('加油量要大于 0（填金额和单价也能自动算）');
+  if(!(amt > 0)) return showErr('实付金额要大于 0');
+  if(!(odo > 0)) return showErr('表显里程要大于 0');
+  if(lit > 200) return showErr('加油量看起来不对，请核对');
+
+  var dup = null;
+  records.forEach(function(x){
+    if(x.id !== editingId && Math.abs(x.odo - Math.round(odo)) < 1) dup = x;
+  });
+  if(dup) return showErr('里程与已有记录重复（' + dup.date + ' 的 ' + tf(dup.odo) + ' km）');
+
+  var payload = {
+    date: date,
+    lit: roundTo(lit, 2),
+    amt: roundTo(amt, 2),
+    odo: Math.round(odo),
+    disc: editingRec && editingRec.disc ? editingRec.disc : 0,
+    note: ($('fNote').value || '').trim().slice(0, 40),
+    station: ($('fStation').value || '').trim().slice(0, 20),
+    fuel: $('fFuel').value || settings.fuel,
+    photo: photoDraft || '',
+    full: fullState,
+    remain: isNaN(remain) ? null : Math.round(remain)
+  };
+
+  var wasEdit = !!editingId;
+  var prevRecords = records;
+  if(editingId){
+    records = records.map(function(x){ return x.id === editingId ? Object.assign({}, x, payload) : x; });
+  }else{
+    payload.id = 'r' + Date.now() + Math.floor(Math.random()*1000);
+    records = records.concat([payload]);
+  }
+  if(!save()){
+    records = prevRecords;
+    showErr('本地空间不足，换张小一点的图，或先删掉旧照片再存');
+    return;
+  }
+  closeSheet(); renderAll();
+  toast(wasEdit ? '已更新' : '已记一笔');
+}
+function delRec(id){
+  records = records.filter(function(x){ return x.id !== id; });
+  save(); renderAll(); toast('已删除');
+}
+
+/* ========================================================
+   10. 导入导出
+   ======================================================== */
+function download(name, text, mime){
+  var blob = new Blob(['\ufeff' + text], { type: mime });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportCsv(idList){
+  if(!records.length){ toast('还没有数据'); return; }
+  var rs = enrich(sortedAll());
+  var picked = false;
+  if(Object.prototype.toString.call(idList) === '[object Array]' && idList.length){
+    rs = rs.filter(function(r){ return idList.indexOf(r.id) >= 0; });
+    picked = true;
+  }
+  if(!rs.length){ toast('没有可导出的记录'); return; }
+  var lines = ['日期,加油量(L),实付(元),总里程(km),实付单价(元/L),本程(km),油耗(L/100km),状态,加油前剩余(%),加完后油量(L),加油站,油品,优惠(元),备注'];
+  rs.forEach(function(r){
+    lines.push([
+      r.date, n2(r.lit), n2(r.amt), r.odo,
+      n2(r.price),
+      r.dist != null ? r.dist : '',
+      r.cons != null ? n2(r.cons) : '',
+      r.full ? '已加满' : '未加满',
+      r.remain != null ? r.remain : '',
+      r.after != null ? n1(r.after) : '',
+      '"' + String(r.station || '').replace(/"/g, '""') + '"',
+      r.fuel || '',
+      n2(r.disc),
+      '"' + (r.note || '').replace(/"/g, '""') + '"'
+    ].join(','));
+  });
+  download('加油明细' + (picked ? '_选中' + rs.length + '条' : '') + '_' + ymd(new Date()) + '.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+  toast(picked ? ('已导出选中的 ' + rs.length + ' 条') : '明细 CSV 已导出');
+}
+function exportMon(){
+  if(!records.length){ toast('还没有数据'); return; }
+  var rows = monthlyRows();
+  var lines = ['月份,加油次数,加油量(L),金额(元),里程(km),油耗(L/100km),均价(元/L)'];
+  rows.forEach(function(r){
+    lines.push([r.label, r.n, n2(r.lit), n2(r.amt),
+      Math.round(r.dist), r.cons != null ? n2(r.cons) : '', r.price != null ? n2(r.price) : ''].join(','));
+  });
+  var s = stats();
+  lines.push(['合计', s.count, n2(s.liters), n2(s.amount), s.dist, s.cons != null ? n2(s.cons) : '', s.avgPrice != null ? n2(s.avgPrice) : ''].join(','));
+  download('加油月度汇总_' + ymd(new Date()) + '.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+  toast('月度汇总已导出');
+}
+function exportJson(){
+  download('加油记录备份_' + ymd(new Date()) + '.json',
+    JSON.stringify({ records: records, expenses: expenses, settings: settings, exported: ymd(new Date()) }, null, 2),
+    'application/json');
+  toast('备份已导出');
+}
+
+function impErr(msg){
+  var e = document.getElementById('impErr');
+  if(msg){ e.textContent = msg; e.className = 'err on'; } else { e.className = 'err'; }
+}
+function openImp(){
+  impErr('');
+  document.getElementById('impText').value = '';
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('sheetImp').classList.add('on');
+}
+function closeImp(){
+  document.getElementById('sheetImp').classList.remove('on');
+  document.getElementById('mask').classList.remove('on');
+}
+function doImport(){
+  var txt = document.getElementById('impText').value.trim();
+  if(!txt){ impErr('请先粘贴数据'); return; }
+  impErr('');
+
+  var items = [], parsed = null, expItems = [];
+  try{ parsed = JSON.parse(txt); }catch(e){}
+
+  /* JSON 备份 */
+  if(parsed && typeof parsed === 'object'){
+    var arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
+    if(arr) items = arr;
+    if(Array.isArray(parsed.expenses)) expItems = parsed.expenses;
+    if(parsed.settings && parsed.settings.tank > 0){
+      settings.tank = parsed.settings.tank;
+      TANK = settings.tank;
+      var st = document.getElementById('setTank');
+      if(st) st.value = TANK;
+    }
+  }
+
+  /* CSV / 纯文本：支持表头映射，也兼容无表头的 4 列 */
+  if(!items.length){
+    var header = null;
+    var idx = function(names){
+      if(!header) return -1;
+      for(var i=0;i<header.length;i++){
+        for(var j=0;j<names.length;j++){
+          if(header[i].indexOf(names[j]) >= 0) return i;
+        }
+      }
+      return -1;
+    };
+    var splitCsv = function(line){
+      var out = [], cur = '', q = false;
+      for(var i=0;i<line.length;i++){
+        var ch = line.charAt(i);
+        if(ch === '"'){
+          if(q && line.charAt(i+1) === '"'){ cur += '"'; i++; }
+          else q = !q;
+        }else if((ch === ',' || ch === '\t' || ch === '，') && !q){
+          out.push(cur); cur = '';
+        }else cur += ch;
+      }
+      out.push(cur);
+      return out.map(function(x){ return String(x).trim(); });
+    };
+
+    txt.split(/\r?\n/).forEach(function(line){
+      var s = line.trim();
+      if(!s) return;
+      var parts = splitCsv(s);
+      if(!header && /日期|date/i.test(parts[0] || '')){ header = parts; return; }
+      if(parts.length < 4) return;
+      if(header){
+        items.push({
+          date: parts[idx(['日期','date'])] || parts[0],
+          lit: parts[idx(['加油量','升','lit'])] || '',
+          amt: parts[idx(['实付','金额','amt'])] || '',
+          odo: parts[idx(['总里程','表显','odo'])] || '',
+          full: parts[idx(['状态'])] || '',
+          remain: parts[idx(['加油前剩余','剩余'])] || '',
+          station: parts[idx(['加油站','station'])] || '',
+          fuel: parts[idx(['油品','fuel'])] || '',
+          disc: parts[idx(['优惠'])] || '',
+          note: parts[idx(['备注','note'])] || ''
+        });
+      }else{
+        items.push({ date:parts[0], lit:parts[1], amt:parts[2], odo:parts[3],
+          disc:parts[4] || 0, note:parts[5] || '' });
+      }
+    });
+  }
+  if(!items.length){ impErr('没识别到数据，格式：日期,油量,实付,总里程'); return; }
+
+  var ok = 0, dup = 0, bad = 0;
+  items.forEach(function(o){
+    var date = String(o.date || '').trim().replace(/\//g, '-');
+    var m = date.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(!m){ bad++; return; }
+    date = m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]);
+    var lit = parseFloat(o.lit), amt = parseFloat(o.amt), odo = parseFloat(o.odo);
+    if(!(lit > 0 && amt > 0 && odo > 0)){ bad++; return; }
+    var exists = false;
+    records.forEach(function(x){ if(Math.abs(x.odo - odo) < 1) exists = true; });
+    if(exists){ dup++; return; }
+
+    var disc = parseFloat(o.disc);
+    var rem = parseFloat(o.remain);
+    var fullV;
+    if(typeof o.full === 'boolean') fullV = o.full;
+    else if(typeof o.full === 'string') fullV = o.full.indexOf('已加满') >= 0 || o.full === '1' || o.full === 'true';
+    else fullV = undefined;
+
+    records.push(normalizeRec({
+      id: 'r' + Date.now() + Math.floor(Math.random()*1000000) + ok,
+      date: date,
+      lit: Math.round(lit*100)/100,
+      amt: Math.round(amt*100)/100,
+      odo: Math.round(odo),
+      disc: isNaN(disc) ? 0 : Math.round(disc*100)/100,
+      note: String(o.note || '').slice(0, 40),
+      station: String(o.station || '').slice(0, 20),
+      fuel: String(o.fuel || '').slice(0, 6),
+      photo: typeof o.photo === 'string' ? o.photo : '',
+      full: fullV,
+      remain: isNaN(rem) ? undefined : Math.round(rem)
+    }));
+    ok++;
+  });
+
+  var xOk = 0, xDup = 0;
+  expItems.forEach(function(o){
+    var e = normalizeExp(o);
+    if(!e.amt){ return; }
+    var dupX = expenses.some(function(x){
+      return x.id === e.id || (x.date === e.date && x.type === e.type && Math.abs(x.amt - e.amt) < 0.01);
+    });
+    if(dupX){ xDup++; return; }
+    expenses.push(e);
+    xOk++;
+  });
+
+  if(ok === 0 && dup === 0 && bad === 0 && xOk === 0){ impErr('没识别到有效数据'); return; }
+  save(); renderAll(); closeImp();
+  toast('导入 ' + ok + ' 条' + (xOk ? ' · 费用 ' + xOk + ' 条' : '') +
+    (dup ? '，跳过重复 ' + dup + ' 条' : '') + (bad ? '，格式错误 ' + bad + ' 条' : ''));
+}
+
+
+/* ========================================================
+   10.5 智能识别导入（乱文本 → 记录）
+   ======================================================== */
+var smartRows = [];
+
+function r2(v){ return Math.round(v*100)/100; }
+function todayDate(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+
+function resolveYmd(ymd){
+  var y = ymd[0], m = ymd[1], d = ymd[2], now = todayDate();
+  if(!(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return null;
+  if(!y) y = now.getFullYear();
+  var dt = new Date(y, m-1, d);
+  if(dt.getMonth() !== m-1) return null;
+  if(!ymd[0] && dt > now) dt = new Date(y-1, m-1, d);
+  return dt.getFullYear() + '-' + pad(dt.getMonth()+1) + '-' + pad(dt.getDate());
+}
+
+function blockDate(t){
+  var m;
+  if((m = t.match(/(20\d{2})\s*[年\/\-\.]\s*(\d{1,2})\s*[月\/\-\.]\s*(\d{1,2})\s*[日号]?/)))
+    return { ymd:[+m[1], +m[2], +m[3]], cut:m[0] };
+  if((m = t.match(/(20\d{2})(\d{2})(\d{2})/)))
+    return { ymd:[+m[1], +m[2], +m[3]], cut:m[0] };
+  if((m = t.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/)))
+    return { ymd:[0, +m[1], +m[2]], cut:m[0] };
+  if((m = t.match(/(\d{1,2})\s*\/\s*(\d{1,2})/))){
+    if(+m[1] <= 12 && +m[2] <= 31) return { ymd:[0, +m[1], +m[2]], cut:m[0] };
+  }
+  if((m = t.match(/^\s*(\d{1,2})\.(\d{1,2})(?![\d\.])(?!\s*(?:升|L|元|块|公升))/))){
+    if(+m[1] <= 12 && +m[2] <= 31) return { ymd:[0, +m[1], +m[2]], cut:m[0].trim() };
+  }
+  return null;
+}
+
+function cutOut(t, s){
+  if(!s) return t;
+  var i = t.indexOf(s);
+  if(i < 0) return t;
+  return t.slice(0, i) + new Array(s.length+1).join(' ') + t.slice(i + s.length);
+}
+
+function parseOneBlock(b){
+  var raw = b.texts.join(' ').trim();
+  var t = ' ' + raw + ' ';
+  var out = { raw:raw, warn:[], fuel:'', station:'', full:false, remain:null,
+              date:'', lit:null, amt:null, price:null, odo:null };
+  var m;
+
+  /* 油品 */
+  if((m = t.match(/(9[258])\s*[#号]/)) || (m = t.match(/柴油|0\s*#/))){
+    if(/柴油|0\s*#/.test(m[0])) out.fuel = '0#';
+    else out.fuel = m[1] + '#';
+    t = cutOut(t, m[0]);
+  }
+
+  /* 日期 */
+  var d = blockDate(t);
+  if(d){
+    out.date = resolveYmd(d.ymd) || '';
+    t = cutOut(t, d.cut);
+  }
+
+  /* 单价 */
+  if((m = t.match(/(\d+(?:\.\d{1,3})?)\s*元\s*[\/]?\s*(?:升|L)/)) ||
+     (m = t.match(/(?:单价|每升)\D{0,4}(\d+(?:\.\d{1,3})?)/))){
+    out.price = parseFloat(m[1]);
+    t = cutOut(t, m[0]);
+  }
+
+  /* 升数 */
+  if((m = t.match(/(\d+(?:\.\d{1,2})?)\s*(?:升|L|l)(?![A-Za-z])/))){
+    out.lit = parseFloat(m[1]);
+    t = cutOut(t, m[0]);
+  }
+
+  /* 金额 */
+  if((m = t.match(/[¥￥]\s*(\d+(?:\.\d{1,2})?)/)) ||
+     (m = t.match(/(\d+(?:\.\d{1,2})?)\s*(?:元|块|圆)/)) ||
+     (m = t.match(/(?:实付|实收|花费|花了|合计|共计|共|消费|付款|付)\D{0,4}(\d+(?:\.\d{1,2})?)/))){
+    out.amt = parseFloat(m[1]);
+    t = cutOut(t, m[0]);
+  }
+
+  /* 里程 */
+  if((m = t.match(/(\d{4,7})\s*(?:km|KM|Km|公里|千米)/)) ||
+     (m = t.match(/(?:总里程|表显|里程|公里数|读数|码表)\D{0,6}(\d{4,7})/))){
+    out.odo = parseInt(m[1], 10);
+    t = cutOut(t, m[0]);
+  } else if((m = t.match(/(\d{5,7})/))){
+    out.odo = parseInt(m[1], 10);
+    t = cutOut(t, m[0]);
+  }
+
+  /* 剩余 / 加满 */
+  if((m = t.match(/(?:余|剩|剩余|还有)\s*(\d{1,3})\s*%/)) || (m = t.match(/(\d{1,3})\s*%/))){
+    out.remain = Math.max(0, Math.min(100, parseInt(m[1], 10)));
+    t = cutOut(t, m[0]);
+  }
+  if(/加满|满箱|跳枪/.test(t)){ out.full = true; out.remain = null; t = t.replace(/加满箱|已加满|加满|满箱|跳枪/g, '  '); }
+
+  /* 油站 */
+  if((m = t.match(/(中石化|中石油|中海油|壳牌|加德士|道达尔|中化石油|海湾石油|中国石化|中国石油)/))){
+    out.station = m[1];
+    t = cutOut(t, m[0]);
+  } else if((m = t.match(/([\u4e00-\u9fa5]{2,10}(?:加油站|油站))/))){
+    out.station = m[1];
+    t = cutOut(t, m[0]);
+  }
+
+  /* 兜底：只剩一个像金额的数就当金额 */
+  if(out.amt == null){
+    var rest = t.replace(/[^\d\.\s]/g, ' ').trim().split(/\s+/).filter(Boolean)
+      .map(parseFloat).filter(function(v){ return v >= 20 && v <= 2000; });
+    if(rest.length === 1) out.amt = rest[0];
+  }
+
+  /* 补算 */
+  if(out.lit == null && out.amt && out.price) out.lit = r2(out.amt / out.price);
+  if(out.amt == null && out.lit && out.price) out.amt = r2(out.lit * out.price);
+  if(out.price == null && out.amt && out.lit) out.price = out.amt / out.lit;
+
+  if(!out.date) out.warn.push('缺日期');
+  if(out.amt == null && out.lit == null) out.warn.push('缺金额');
+  if(out.odo == null) out.warn.push('缺里程');
+
+  out.note = t.replace(/[，,。;；、:：\s]+/g, ' ').trim().slice(0, 40);
+
+  if(!out.date && out.amt == null && out.lit == null && out.odo == null) return null;
+  return out;
+}
+
+function parseSmartText(txt){
+  var lines = txt.replace(/\r/g, '').split('\n');
+  var blocks = [], cur = null;
+  lines.forEach(function(ln){
+    var t = ln.trim();
+    if(!t) { cur = null; return; }
+    t = t.replace(/^[\-•·*]+\s*/, '').replace(/^\d{1,2}\s*[)）、\.．]\s*(?!\d)/, '');
+    var hasDate = !!blockDate(t);
+    if(!cur || hasDate){ cur = { texts:[t] }; blocks.push(cur); }
+    else cur.texts.push(t);
+  });
+  return blocks.map(parseOneBlock).filter(function(x){ return !!x; });
+}
+
+function openSmart(){
+  smartErr('');
+  document.getElementById('smartText').value = '';
+  smartRows = [];
+  renderSmart();
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('sheetSmart').classList.add('on');
+}
+function closeSmart(){
+  document.getElementById('sheetSmart').classList.remove('on');
+  document.getElementById('mask').classList.remove('on');
+}
+function smartErr(msg){
+  var e = document.getElementById('smartErr');
+  if(msg){ e.textContent = msg; e.className = 'err on'; } else { e.className = 'err'; }
+}
+
+function renderSmart(){
+  var list = document.getElementById('smartList');
+  var sum = document.getElementById('smartSum');
+  var btn = document.getElementById('smartDo');
+  if(!smartRows.length){
+    list.innerHTML = '';
+    sum.textContent = '';
+    btn.disabled = true;
+    btn.textContent = '确认导入';
+    return;
+  }
+  var html = '';
+  smartRows.forEach(function(r, i){
+    var need = r.warn.length > 0;
+    var pick = (!r.date || !r.amt || !r.lit || !r.odo) ? false : true;
+    html += '<div class="srow' + (pick ? ' pick' : '') + '" data-i="' + i + '">' +
+      '<input type="checkbox" class="cb" data-pick="' + i + '"' + (pick ? ' checked' : '') + '>' +
+      '<div class="sline">' +
+        '<input type="date" data-f="date" value="' + (r.date || '') + '"' + (r.date ? '' : ' class="bad"') + '>' +
+        '<input type="number" step="0.01" data-f="lit" value="' + (r.lit == null ? '' : r.lit) + '" placeholder="升"' + (r.lit == null ? ' class="bad"' : '') + '>' +
+        '<input type="number" step="0.01" data-f="amt" value="' + (r.amt == null ? '' : r.amt) + '" placeholder="元"' + (r.amt == null ? ' class="bad"' : '') + '>' +
+      '</div>' +
+      '<div class="sline">' +
+        '<input type="number" step="1" data-f="odo" value="' + (r.odo == null ? '' : r.odo) + '" placeholder="里程"' + (r.odo == null ? ' class="bad"' : '') + '>' +
+        (r.full ? '<span class="tag ok">已加满</span>' :
+          (r.remain != null ? '<span class="tag' + (r.remain <= 10 ? ' low' : '') + '">余' + r.remain + '%</span>' : '')) +
+        (r.fuel ? '<span class="tag">' + r.fuel + '</span>' : '') +
+        (r.station ? '<span class="tag">' + esc(r.station) + '</span>' : '') +
+        (need ? '<span class="tag low">' + r.warn.join('·') + '</span>' : '') +
+        '<span class="del" data-del="' + i + '">✕</span>' +
+      '</div>' +
+    '</div>';
+  });
+  list.innerHTML = html;
+
+  var okN = smartRows.filter(function(r){ return r.date && r.amt && r.lit && r.odo; }).length;
+  var badN = smartRows.length - okN;
+  sum.innerHTML = '识别到 <b>' + smartRows.length + '</b> 条，可导入 <b>' + okN + '</b> 条' +
+                  (badN ? '，另 <b>' + badN + '</b> 条缺字段可手动补或忽略' : '');
+
+  btn.disabled = false;
+  btn.textContent = '导入勾选的记录';
+}
+
+function smartScan(){
+  smartErr('');
+  var txt = document.getElementById('smartText').value.trim();
+  if(!txt){ smartErr('先把要识别的文字粘进来'); return; }
+  var rows = parseSmartText(txt);
+  if(!rows.length){ smartErr('没识别到加油记录，检查下是不是缺了日期或金额'); return; }
+  smartRows = rows;
+  renderSmart();
+  toast('识别到 ' + rows.length + ' 条');
+}
+
+function smartImport(){
+  var box = document.getElementById('smartList');
+  var rows = box.querySelectorAll('.srow');
+  var ok = 0, dup = 0, bad = 0;
+  Array.prototype.forEach.call(rows, function(el){
+    var i = +el.getAttribute('data-i');
+    var pick = el.querySelector('[data-pick]').checked;
+    if(!pick) return;
+    var dv = el.querySelector('[data-f=date]').value;
+    var lit = parseFloat(el.querySelector('[data-f=lit]').value);
+    var amt = parseFloat(el.querySelector('[data-f=amt]').value);
+    var odo = parseFloat(el.querySelector('[data-f=odo]').value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dv) || !(lit > 0) || !(amt > 0) || !(odo > 0)){ bad++; return; }
+    var exists = records.some(function(x){
+      return Math.abs(x.odo - odo) < 1 || (x.date === dv && Math.abs(x.amt - amt) < 0.01 && Math.abs(x.lit - lit) < 0.001);
+    });
+    if(exists){ dup++; return; }
+    var r = smartRows[i] || {};
+    records.push(normalizeRec({
+      id: 'r' + Date.now() + Math.floor(Math.random()*1000000) + ok,
+      date: dv,
+      lit: r2(lit),
+      amt: r2(amt),
+      odo: Math.round(odo),
+      disc: 0,
+      note: (r.note || '').slice(0, 40),
+      station: (r.station || '').slice(0, 20),
+      fuel: (r.fuel || '').slice(0, 6),
+      photo: '',
+      full: !!r.full,
+      remain: (typeof r.remain === 'number') ? r.remain : undefined
+    }));
+    ok++;
+  });
+  if(ok === 0){ smartErr(dup ? '这些记录已经导入过了' : '没有可导入的行，检查日期/升数/金额/里程'); return; }
+  save(); renderAll(); closeSmart(); smartRows = [];
+  toast('导入 ' + ok + ' 条' + (dup ? '，跳过重复 ' + dup + ' 条' : '') + (bad ? '，缺字段 ' + bad + ' 条' : ''));
+}
+
+/* ========================================================
+   11. 其他
+   ======================================================== */
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 1700);
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast('已复制，粘贴到豆包就能继续聊'); },
+      function(){ fallbackCopy(text); });
+  }else{
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); toast('已复制'); }
+  catch(e){ toast('复制失败，请长按选择'); }
+  ta.remove();
+}
+
+function renderAll(){
+  renderKPIs();
+  renderPrice();
+  renderMonthly();
+  renderInsights();
+  renderCharts();
+  renderList();
+  renderCost();
+  renderRemind();
+  renderMix();
+  renderStorageInfo();
+}
+
+
+/* ========================================================
+   10.6 记账：用车费用（保险 / 停车 / 保养 / 维修 / 配件 / 洗车 / 其他）
+   ======================================================== */
+var X_RANGE = 'year';    /* year | last | all */
+var X_FILTER = 'all';    /* 分类筛选 */
+var EXP_CUR = '保养';
+var EXP_EDIT = null;
+
+function expSorted(){
+  return expenses.slice().sort(function(a,b){ return a.date === b.date ? 0 : (a.date < b.date ? 1 : -1); });
+}
+function inYear(d, y){ return d.slice(0,4) === String(y); }
+function rangeList(){
+  var y = new Date().getFullYear();
+  return expSorted().filter(function(e){
+    if(X_RANGE === 'year') return inYear(e.date, y);
+    if(X_RANGE === 'last') return inYear(e.date, y - 1);
+    return true;
+  });
+}
+function maxOdoAll(){
+  var m = 0;
+  records.forEach(function(r){ if(r.odo > m) m = r.odo; });
+  expenses.forEach(function(e){ if(e.odo && e.odo > m) m = e.odo; });
+  return m;
+}
+function todayOnly(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function daysUntil(str){ return Math.round((parseYmd(str) - todayOnly()) / 86400000); }
+
+function renderCost(){
+  var rs = rangeList();
+  var tot = 0, byType = {};
+  EXP_TYPES.forEach(function(t){ byType[t.k] = 0; });
+  rs.forEach(function(e){
+    tot += e.amt;
+    byType[e.type] = (byType[e.type] || 0) + e.amt;
+  });
+  var mx = 1;
+  EXP_TYPES.forEach(function(t){ if(byType[t.k] > mx) mx = byType[t.k]; });
+
+  setText('xPeriod', X_RANGE === 'year' ? '今年' : (X_RANGE === 'last' ? '去年' : '全部'));
+  setText('xTotal', tf(Math.round(tot)));
+  var mnt = byType['保养'] + byType['维修'] + byType['配件'];
+  var sub = document.getElementById('xSub');
+  if(sub) sub.textContent = '共 ' + rs.length + ' 笔 · 保养维修配件 ¥' + tf(Math.round(mnt)) +
+    ' · 停车 ¥' + tf(Math.round(byType['停车'])) + ' · 保险 ¥' + tf(Math.round(byType['保险']));
+
+  var cats = document.getElementById('xCats');
+  cats.innerHTML = EXP_TYPES.map(function(t){
+    var v = byType[t.k] || 0;
+    return '<button class="xcat' + (X_FILTER === t.k ? ' on' : '') + '" type="button" data-f="' + t.k + '">' +
+      '<span class="r1"><b>' + t.k + '</b><i>' + t.tip.split(' / ')[0] + '</i></span>' +
+      '<span class="am">¥' + tf(Math.round(v)) + '<i>' + (tot ? Math.round(v / tot * 100) : 0) + '%</i></span>' +
+      '<span class="bar"><u style="width:' + Math.round(v / mx * 100) + '%"></u></span>' +
+    '</button>';
+  }).join('');
+
+  var shown = rs.filter(function(e){ return X_FILTER === 'all' || e.type === X_FILTER; });
+  setText('xCnt', (X_FILTER === 'all' ? '' : X_FILTER + ' · ') + shown.length + ' 笔');
+  var listEl = document.getElementById('xList');
+  if(!shown.length){
+    listEl.innerHTML = '<div class="xempty">' + (expenses.length
+      ? '这个范围还没有' + (X_FILTER === 'all' ? '费用记录' : '「' + X_FILTER + '」记录')
+      : '还没有费用记录<br>点右下角 + → 记费用，或点上面的分类直接记一笔') + '</div>';
+    return;
+  }
+  listEl.innerHTML = shown.map(function(e){
+    var t = expType(e.type);
+    var s2 = e.vendor || e.note || t.tip;
+    return '<div class="xr" data-id="' + e.id + '">' +
+      '<span class="d">' + e.date.slice(5).replace('-', '/') + '</span>' +
+      '<span class="ic">' + t.ic + '</span>' +
+      '<span class="nm"><b>' + esc(e.type) + '</b><span>' + esc(s2) + '</span></span>' +
+      '<span class="am">¥' + tf(Math.round(e.amt)) + '</span>' +
+      '<span class="del" data-del="' + e.id + '">✕</span>' +
+    '</div>';
+  }).join('');
+}
+
+function remindList(){
+  var out = [];
+  /* 保险：取最近一个未到期的到期日，全部过期则取最后一个 */
+  var insList = expenses.filter(function(e){ return e.type === '保险' && e.due; })
+    .sort(function(a,b){ return a.due < b.due ? -1 : 1; });
+  if(insList.length){
+    var fut = insList.filter(function(e){ return daysUntil(e.due) >= 0; });
+    var pick = fut.length ? fut[0] : insList[insList.length - 1];
+    var d = daysUntil(pick.due);
+    if(d < 0) out.push({ ic:'🛡', bad:true, k:'保险已过期', t:pick.due + ' 已过期 ' + (-d) + ' 天，记得续保' });
+    else if(d <= 30) out.push({ ic:'🛡', bad:false, k:'保险 ' + (d === 0 ? '今天' : d + ' 天后') + '到期', t:'保障到期日 ' + pick.due + '，提前续保别断保' });
+  }
+  /* 保养：按里程间隔 */
+  var km = settings.maintKm || 5000;
+  var mList = expenses.filter(function(e){ return e.type === '保养' && e.odo; })
+    .sort(function(a,b){ return a.odo - b.odo; });
+  if(mList.length){
+    var last = mList[mList.length - 1];
+    var run = maxOdoAll() - last.odo;
+    if(run >= km) out.push({ ic:'🔧', bad:run >= km * 1.5, k:'该保养了',
+      t:'距上次保养（' + last.odo + ' km）已跑 ' + run + ' km，建议每 ' + km + ' km 一次' });
+  }
+  return out;
+}
+function renderRemind(){
+  var rs = remindList();
+  var html = rs.map(function(r){
+    return '<div class="rm' + (r.bad ? ' bad' : '') + '"><span class="ic">' + r.ic +
+      '</span><span class="tx"><b>' + r.k + '</b>' + r.t + '</span></div>';
+  }).join('');
+  ['remindMain','remindCost'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = html;
+    el.style.display = rs.length ? '' : 'none';
+  });
+}
+function renderMix(){
+  var st = stats();
+  var other = 0;
+  expenses.forEach(function(e){ other += e.amt; });
+  var y = new Date().getFullYear(), yAmt = 0, yExp = 0;
+  records.forEach(function(r){ if(inYear(r.date, y)) yAmt += r.amt; });
+  expenses.forEach(function(e){ if(inYear(e.date, y)) yExp += e.amt; });
+  setText('mOther', tf(Math.round(other)));
+  setText('mYear', tf(Math.round(yAmt + yExp)));
+  var kmCost = st.dist > 0 ? (st.amount + other) / st.dist : 0;
+  setText('mKm', kmCost ? kmCost.toFixed(2) : '—');
+}
+
+/* ---- 费用弹层 ---- */
+function renderExpTypes(){
+  var el = document.getElementById('expTypes');
+  if(!el) return;
+  el.innerHTML = EXP_TYPES.map(function(t){
+    return '<button type="button" data-t="' + t.k + '"' + (t.k === EXP_CUR ? ' class="on"' : '') +
+      '>' + t.k + '</button>';
+  }).join('');
+  var dw = document.getElementById('eDueWrap');
+  if(dw) dw.style.display = (EXP_CUR === '保险') ? '' : 'none';
+}
+function expErr(msg){
+  var e = document.getElementById('expErr');
+  if(msg){ e.textContent = msg; e.className = 'err on'; } else { e.className = 'err'; }
+}
+function openExp(id){
+  var e = id ? expenses.filter(function(x){ return x.id === id; })[0] : null;
+  EXP_EDIT = e ? e.id : null;
+  EXP_CUR = e ? e.type : (X_FILTER !== 'all' ? X_FILTER : '保养');
+  expErr('');
+  document.getElementById('expTitle').textContent = e ? '编辑费用记录' : '记一笔用车费用';
+  document.getElementById('eDate').value = e ? e.date : ymd(new Date());
+  document.getElementById('eAmt').value = e ? e.amt : '';
+  document.getElementById('eOdo').value = (e && e.odo) ? e.odo : '';
+  document.getElementById('eVendor').value = e ? e.vendor : '';
+  document.getElementById('eNote').value = e ? e.note : '';
+  document.getElementById('eDue').value = e ? e.due : '';
+  renderExpTypes();
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('sheetExp').classList.add('on');
+}
+function closeExp(){
+  document.getElementById('sheetExp').classList.remove('on');
+  document.getElementById('mask').classList.remove('on');
+}
+function saveExp(){
+  var amt = parseFloat(document.getElementById('eAmt').value);
+  if(!(amt > 0)){ expErr('金额要大于 0'); return; }
+  var dv = document.getElementById('eDate').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){ expErr('日期没填对'); return; }
+  var odoV = document.getElementById('eOdo').value;
+  var rec = normalizeExp({
+    id: EXP_EDIT || ('x' + Date.now() + Math.floor(Math.random() * 1e6)),
+    date: dv,
+    type: EXP_CUR,
+    amt: Math.round(amt * 100) / 100,
+    odo: odoV === '' ? null : odoV,
+    vendor: document.getElementById('eVendor').value,
+    note: document.getElementById('eNote').value,
+    due: EXP_CUR === '保险' ? document.getElementById('eDue').value : ''
+  });
+  if(EXP_EDIT){
+    for(var i = 0; i < expenses.length; i++){ if(expenses[i].id === EXP_EDIT){ expenses[i] = rec; break; } }
+  }else{
+    expenses.push(rec);
+  }
+  save();
+  closeExp();
+  renderAll();
+  toast((EXP_EDIT ? '已更新' : '已记一笔') + ' ' + rec.type + ' ¥' + rec.amt);
+  EXP_EDIT = null;
+}
+
+/* ---- 费用导出 ---- */
+function exportExpCsv(){
+  var rows = [['日期','类型','金额','里程','商家','备注','保障到期']];
+  rangeList().forEach(function(e){
+    rows.push([e.date, e.type, e.amt, e.odo || '', e.vendor || '', e.note || '', e.due || ''].join(','));
+  });
+  download('用车费用_' + ymd(new Date()) + '.csv', rows.join('\n'), 'text/csv;charset=utf-8');
+  toast('费用明细已导出');
+}
+
+/* ========================================================
+   12. 事件与启动
+   ======================================================== */
+document.getElementById('fab').addEventListener('click', function(){
+  document.getElementById('fabMenu').classList.toggle('on');
+});
+document.getElementById('fabMenu').addEventListener('click', function(e){
+  var b = e.target.closest('[data-act]');
+  if(!b) return;
+  this.classList.remove('on');
+  if(b.getAttribute('data-act') === 'fuel') openSheet(null);
+  else openExp(null);
+});
+document.getElementById('expClose').addEventListener('click', closeExp);
+document.getElementById('expSave').addEventListener('click', saveExp);
+document.getElementById('expTypes').addEventListener('click', function(e){
+  var b = e.target.closest('[data-t]');
+  if(!b) return;
+  EXP_CUR = b.getAttribute('data-t');
+  renderExpTypes();
+});
+document.getElementById('xRange').addEventListener('click', function(e){
+  var b = e.target.closest('[data-r]');
+  if(!b) return;
+  X_RANGE = b.getAttribute('data-r');
+  Array.prototype.forEach.call(this.querySelectorAll('button'), function(x){
+    x.classList.toggle('on', x === b);
+  });
+  renderCost();
+});
+document.getElementById('xCats').addEventListener('click', function(e){
+  var b = e.target.closest('[data-f]');
+  if(!b) return;
+  var k = b.getAttribute('data-f');
+  if(k === 'none'){ openExp(null); return; }
+  X_FILTER = (X_FILTER === k) ? 'all' : k;
+  renderCost();
+});
+document.getElementById('xList').addEventListener('click', function(e){
+  var del = e.target.closest('[data-del]');
+  if(del){
+    var id = del.getAttribute('data-del');
+    var it = expenses.filter(function(x){ return x.id === id; })[0];
+    if(it && window.confirm('删除这条「' + it.type + ' ¥' + it.amt + '」记录？')){
+      expenses = expenses.filter(function(x){ return x.id !== id; });
+      save(); renderAll(); toast('已删除');
+    }
+    return;
+  }
+  var row = e.target.closest('[data-id]');
+  if(row) openExp(row.getAttribute('data-id'));
+});
+document.getElementById('xExport').addEventListener('click', exportExpCsv);
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+document.getElementById('impClose').addEventListener('click', closeImp);
+document.getElementById('smartBtn').addEventListener('click', openSmart);
+document.getElementById('smartClose').addEventListener('click', closeSmart);
+document.getElementById('smartScan').addEventListener('click', smartScan);
+document.getElementById('smartDo').addEventListener('click', smartImport);
+document.getElementById('smartEg').addEventListener('click', function(){
+  document.getElementById('smartText').value =
+    '10月29号 在中石化加的92号 23.18升 花了184.88 表显74792 加完还剩40%\n' +
+    '9/24 加满 92# 27.92L 219.4元 表显71964km\n' +
+    '2026.9.16 工字路加油站 24.66升 ¥188.95 71236\n' +
+    '8月28日 32.91升 241.57元 68388公里 加满\n' +
+    '这是上个月的记录：\n' +
+    '8月23日 中石油 25.65升 185.06元 67570km 余22%';
+  smartScan();
+});
+document.getElementById('smartList').addEventListener('change', function(e){
+  var cb = e.target.closest('[data-pick]');
+  if(cb){ var row = cb.closest('.srow'); if(row) row.classList.toggle('pick', cb.checked); }
+});
+document.getElementById('smartList').addEventListener('click', function(e){
+  var del = e.target.closest('[data-del]');
+  if(!del) return;
+  var i = +del.getAttribute('data-del');
+  smartRows.splice(i, 1);
+  renderSmart();
+});
+document.getElementById('mask').addEventListener('click', function(){ closeSheet(); closeImp(); closeSmart(); closeExp(); });
+document.getElementById('saveRec').addEventListener('click', saveRec);
+
+/* 三字段联动：金额 / 升数 / 单价 */
+[['fAmt','amt'],['fLit','lit'],['fPrice','price']].forEach(function(p){
+  document.getElementById(p[0]).addEventListener('input', function(){ onTrioEdit(p[1]); });
+});
+document.getElementById('fOdo').addEventListener('input', liveAuto);
+document.getElementById('fRemain').addEventListener('input', liveAuto);
+document.getElementById('segFull').addEventListener('click', function(e){
+  var s = e.target.closest('span[data-full]');
+  if(s) setFull(s.getAttribute('data-full') === '1');
+});
+/* 回车直接保存 */
+['fOdo','fAmt','fLit','fPrice'].forEach(function(id){
+  document.getElementById(id).addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); saveRec(); }
+  });
+});
+document.getElementById('impSave').addEventListener('click', doImport);
+document.getElementById('importBtn').addEventListener('click', openImp);
+
+/* 更多信息折叠 */
+document.getElementById('moreT').addEventListener('click', function(){
+  document.getElementById('moreBox').classList.toggle('on');
+});
+/* 小票：选图 → 压缩 → 预览 */
+document.getElementById('pickPhoto').addEventListener('click', function(){
+  document.getElementById('fPhoto').click();
+});
+document.getElementById('fPhoto').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  if(!f) return;
+  compressImage(f, function(url){
+    if(!url){ toast('这张图读不了，换一张试试'); return; }
+    photoDraft = url;
+    renderThumb();
+    toast('小票已添加');
+  });
+  e.target.value = '';
+});
+document.getElementById('thumbBox').addEventListener('click', function(e){
+  if(e.target.id === 'delPhoto'){ photoDraft = null; renderThumb(); return; }
+});
+
+/* 车辆设置 */
+document.getElementById('setSave').addEventListener('click', function(){
+  var v = parseFloat(document.getElementById('setTank').value);
+  if(!(v >= 3 && v <= 200)){ toast('油箱容积填 3–200 之间的数'); return; }
+  settings.tank = v;
+  TANK = v;
+  settings.fuel = document.getElementById('setFuel').value || settings.fuel;
+  var mk = parseFloat(document.getElementById('setMaint').value);
+  if(mk >= 1000 && mk <= 20000) settings.maintKm = mk;
+  save();
+  renderAll();
+  toast('已保存：油箱 ' + v + ' L');
+});
+document.getElementById('setTank').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); document.getElementById('setSave').click(); }
+});
+
+/* 小票大图 */
+document.getElementById('lightbox').addEventListener('click', function(){
+  this.classList.remove('on');
+});
+document.getElementById('exportCsv').addEventListener('click', function(){ exportCsv(); });
+document.getElementById('exportMon').addEventListener('click', exportMon);
+document.getElementById('exportJson').addEventListener('click', exportJson);
+document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+document.getElementById('copyBrief').addEventListener('click', function(){ copyText(buildBrief()); });
+
+/* 时间筛选 */
+document.getElementById('filters').addEventListener('click', function(e){
+  var b = e.target.closest('[data-f]');
+  if(!b) return;
+  FILTER.mode = b.getAttribute('data-f');
+  Array.prototype.forEach.call(document.querySelectorAll('#filters .fc'), function(x){
+    x.classList.toggle('on', x === b);
+  });
+  renderAll();
+  toast('已切到：' + filterLabel());
+});
+
+document.getElementById('clearAll').addEventListener('click', function(){
+  if(!records.length && !expenses.length){ toast('已经是空的'); return; }
+  if(!window.confirm('会清空全部加油记录和费用记录（可先用备份 JSON 恢复），确定？')) return;
+  records = [];
+  expenses = [];
+  save();
+  renderAll();
+  toast('已清空，可用「导入」恢复备份');
+});
+
+document.getElementById('recList').addEventListener('click', function(e){
+  var sel = e.target.closest('[data-sel]');
+  if(sel){ return; }   /* 勾选交给 change 事件，不触发展开 */
+  var ph = e.target.closest('[data-photo]');
+  if(ph){
+    var pid = ph.getAttribute('data-photo');
+    var pr = records.filter(function(x){ return x.id === pid; })[0];
+    if(pr && pr.photo){ openLightbox(pr.photo); return; }
+  }
+  var editBtn = e.target.closest('[data-edit]');
+  var delBtn = e.target.closest('[data-del]');
+  if(editBtn){ openSheet(editBtn.getAttribute('data-edit')); return; }
+  if(delBtn){
+    if(confirm('确定删除这条记录？')) delRec(delBtn.getAttribute('data-del'));
+    return;
+  }
+  var head = e.target.closest('.rec-h');
+  if(head){
+    var card = head.parentElement;
+    var wasOpen = card.classList.contains('open');
+    Array.prototype.forEach.call(document.querySelectorAll('.rec.open'), function(x){ x.classList.remove('open'); });
+    if(!wasOpen) card.classList.add('open');
+  }
+});
+
+/* 勾选导出 */
+document.getElementById('recList').addEventListener('change', function(e){
+  var box = e.target.closest('[data-sel]');
+  if(!box) return;
+  toggleSel(box.getAttribute('data-sel'), box.checked);
+});
+document.getElementById('viewTabs').addEventListener('click', function(e){
+  var b = e.target.closest('[data-view]');
+  if(b) setView(b.getAttribute('data-view'));
+});
+document.getElementById('goList').addEventListener('click', function(){ setView('list'); });
+document.getElementById('goStats').addEventListener('click', function(){ setView('stats'); });
+
+/* 功能设置 */
+function applyFeatures(){
+  var pc = document.getElementById('priceCard');
+  if(pc) pc.style.display = (settings.priceBar === false) ? 'none' : '';
+}
+document.getElementById('setStart').addEventListener('change', function(){
+  settings.start = this.value;
+  save();
+  toast('默认打开页已改为「' + this.options[this.selectedIndex].text + '」');
+});
+document.getElementById('setTip').addEventListener('change', function(){
+  settings.tip = this.checked;
+  save();
+  toast(this.checked ? '已开图表数值提示' : '已关图表数值提示');
+});
+document.getElementById('setPriceBar').addEventListener('change', function(){
+  settings.priceBar = this.checked;
+  save();
+  applyFeatures();
+  toast(this.checked ? '已显示调价条' : '已隐藏调价条');
+});
+document.getElementById('selAll').addEventListener('change', function(){
+  if(this.checked){
+    visibleIds.forEach(function(id){ if(SEL.indexOf(id) < 0) SEL.push(id); });
+  } else {
+    SEL = [];
+  }
+  renderList();
+});
+document.getElementById('expSel').addEventListener('click', exportSelected);
+document.getElementById('expAll').addEventListener('click', function(){ exportCsv(); });
+document.getElementById('delSel').addEventListener('click', deleteSelected);
+document.getElementById('listSearch').addEventListener('input', function(){
+  keyword = this.value || '';
+  renderList();
+});
+
+var resizeTimer = null;
+window.addEventListener('resize', function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){ renderCharts(); }, 160);
+});
+window.addEventListener('orientationchange', function(){
+  setTimeout(function(){ renderCharts(); }, 260);
+});
+
+load();
+document.getElementById('setTank').value = TANK;
+document.getElementById('setFuel').value = settings.fuel || '92#';
+document.getElementById('setStart').value = settings.start || 'main';
+document.getElementById('setMaint').value = settings.maintKm || 5000;
+document.getElementById('setTip').checked = settings.tip !== false;
+document.getElementById('setPriceBar').checked = settings.priceBar !== false;
+applyFeatures();
+initCharts();
+bindHover();
+renderAll();
+setView(settings.start || 'main');
+
+/* 首次渲染时容器宽度可能还没稳定，补一次重绘 */
+setTimeout(function(){ renderCharts(); }, 300);
+</script>
+</body>
+</html>
+
