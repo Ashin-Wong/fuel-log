@@ -2,7 +2,9 @@
 
 一个单文件 HTML 的私人加油 / 用车费用记录工具：无广告、不联网、数据只存在你自己的浏览器里。
 
-**在线打开：** https://h-xinhong.github.io/fuel-log/
+**在线体验（正式版）：** https://4mj4gp70x4fpr.doubao.link/app/app_17k5uhm3rtm
+
+**空白演示版（能看不能存）：** https://4mj4gp70x4fpr.doubao.link/app/app_17knhtuq1eq
 
 ---
 
@@ -11,24 +13,35 @@
 想再部署一份、换台设备、或给别人一份，把下面**任意一句**发给能访问 GitHub 的 AI，它会下载 `index.html` 并直接生成在线网页：
 
 ```
-下载 https://raw.githubusercontent.com/H-Xinhong/fuel-log/main/index.html
+下载 https://raw.githubusercontent.com/Ashin-Wong/fuel-log/main/index.html
 部署成在线网页，保持单文件、不改界面，把链接给我。
 ```
 
 更短的一句：
 
 ```
-把这个仓库的 index.html 部署成网页：https://github.com/H-Xinhong/fuel-log
+把这个仓库的 index.html 部署成网页：https://github.com/Ashin-Wong/fuel-log
 ```
 
 要一个干净的空账本（不带示例数据）：
 
 ```
-下载 https://raw.githubusercontent.com/H-Xinhong/fuel-log/main/index.html
+下载 https://raw.githubusercontent.com/Ashin-Wong/fuel-log/main/index.html
 部署成在线网页，并把里面的示例数据清空，只保留界面和功能。
 ```
 
 > 三段任选一段，复制即用。第一段最稳：给的是源码直链，AI 不需要会解析 GitHub 页面。
+
+---
+
+## 项目说明
+
+- **怎么做的**：这个项目是用**豆包 AI 的工作模式**搭起来的，从界面到算法都是一轮轮对话改出来的，没有手写代码。
+- **建议你也这么干**：想复刻或者改成自己的版本，直接用豆包 AI 的工作模式开一个任务，把 `docs/部署指令包.md` 丢给它，比自己啃代码快得多。
+- **立意很简单**：我只是想给自己记加油，顺便看看油耗有没有变差、每公里到底多少钱。不是产品，不打算商业化，也没有客服。
+- **关于隐私**：这个工具会把数据存在**你自己浏览器的 localStorage** 里。如果你介意"数据放在浏览器里、清缓存就没了"这件事，或者需要多设备实时同步、云端备份，**不建议使用**，用现成的记账 App 更合适。
+
+**空白演示版**：上面那个演示链接可以点开随便点，看界面和交互，但**数据不会保存**，关掉就恢复空白。想要能存数据的版本，用「一句话部署」自己生成一份——数据才会存在你自己的浏览器里。
 
 ---
 
@@ -63,7 +76,7 @@
 
 下载 `index.html`，双击用浏览器打开即可。想发给别人也是一份文件的事。
 
-**GitHub Pages（当前用的就是这条）**
+**GitHub Pages**
 
 仓库 Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)` → 保存，一分钟后生成 `https://<用户名>.github.io/fuel-log/`。
 

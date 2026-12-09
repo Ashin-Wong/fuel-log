@@ -1745,7 +1745,27 @@ function initCharts(){
     drawBars(cv, bins, { ramp:RAMP_BLUE, fmt: function(v){ return v + ' 次'; } });
   });
 }
+function emptyPaint(cv){
+  var f = frame(cv);
+  f.ctx.fillStyle = '#a1a1a6';
+  f.ctx.font = '12px -apple-system,"PingFang SC",sans-serif';
+  f.ctx.textAlign = 'center';
+  f.ctx.textBaseline = 'middle';
+  f.ctx.fillText('还没有记录 · 点右下角 + 记第一笔', f.w / 2, f.h / 2);
+}
 function renderCharts(){
+  if(!records.length){
+    ['priceSp','monSp','consSp','histSp'].forEach(function(id){ setText(id, ''); });
+    CHARTS.forEach(function(c){
+      var cv = document.getElementById(c.id);
+      if(!cv) return;
+      cv.__paint = emptyPaint;
+      cv.__hover = null;
+      emptyPaint(cv);
+    });
+    hideTip();
+    return;
+  }
   CHARTS.forEach(function(c){
     var cv = document.getElementById(c.id);
     if(!cv) return;
