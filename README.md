@@ -2,6 +2,35 @@
 
 一个单文件 HTML 的私人加油 / 用车费用记录工具：无广告、不联网、数据只存在你自己的浏览器里。
 
+**在线打开：** https://h-xinhong.github.io/fuel-log/
+
+---
+
+## 🚀 一句话部署（推荐先看这里）
+
+想再部署一份、换台设备、或给别人一份，把下面**任意一句**发给能访问 GitHub 的 AI，它会下载 `index.html` 并直接生成在线网页：
+
+```
+下载 https://raw.githubusercontent.com/H-Xinhong/fuel-log/main/index.html
+部署成在线网页，保持单文件、不改界面，把链接给我。
+```
+
+更短的一句：
+
+```
+把这个仓库的 index.html 部署成网页：https://github.com/H-Xinhong/fuel-log
+```
+
+要一个干净的空账本（不带示例数据）：
+
+```
+下载 https://raw.githubusercontent.com/H-Xinhong/fuel-log/main/index.html
+部署成在线网页，并把里面的示例数据清空，只保留界面和功能。
+```
+
+> 三段任选一段，复制即用。第一段最稳：给的是源码直链，AI 不需要会解析 GitHub 页面。
+
+---
 
 ## 它是什么
 
@@ -26,40 +55,27 @@
 - **保险到期 + 保养里程提醒**：30 天内到期或超过保养间隔，概览页直接提示。
 - **满箱法真实油耗**：只加满的记录参与油耗计算，避免加油站加注误差。
 
-## 在线体验
+---
 
-Pages 默认未启用，此时下载 `index.html` 双击即可使用。按下面「方法三」开启后，访问地址为：
+## 其他部署方式
 
-```
-https://H-Xinhong.github.io/fuel-log/
-```
-
-> 数据存在浏览器本地。第一次打开是空的，点右下角 `+` 开始记；从别处迁移数据请在设置页用「导入备份」。
-
-## 自己部署一份
-
-**方法一：直接下载，双击即用**
+**自己留一份，双击即用**
 
 下载 `index.html`，双击用浏览器打开即可。想发给别人也是一份文件的事。
 
-**方法二：让 AI 一句话部署成在线网页**
+**GitHub Pages（当前用的就是这条）**
 
-把下面这段发给任意 AI（它需要能访问 GitHub）：
+仓库 Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)` → 保存，一分钟后生成 `https://<用户名>.github.io/fuel-log/`。
 
-```
-从 GitHub 仓库 H-Xinhong/fuel-log 拉取 index.html，部署成一个可在线访问的网页，
-保持单文件、纯本地存储，不要改界面。
-```
-
-或者更省事，只发仓库地址 + 一句：
+**改了工具怎么更新**
 
 ```
-把 https://github.com/H-Xinhong/fuel-log 的 index.html 部署成在线网页。
+cd 'H:\03. 我的灵感创作\fuel-log'
+Copy-Item 'H:\03. 我的灵感创作\加油记录.html' .\index.html -Force
+git add -A; git commit -m '更新'; git push
 ```
 
-**方法三：GitHub Pages（免费、链接稳定）**
-
-仓库 Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)` → 保存，一分钟后就有链接。
+---
 
 ## 数据说明
 
@@ -71,9 +87,9 @@ fuel_settings_v1   设置
 fuel_expenses_v1   用车费用
 ```
 
-- 换域名（例如从 doubao.link 迁到 github.io）数据不会跟着走，**先导出 JSON，再导入**。
+- 换域名数据不会跟着走，**先导出 JSON，再导入**。
 - 清浏览器缓存会丢数据，建议定期备份。
-- 把这份工具发给别人时，让对方点「清空全部」从零开始，或先把 `KEY_*` 前缀改掉，否则同一浏览器同源会串数据。
+- 把工具发给别人时，让对方点「清空全部」从零开始，或先把 `KEY_*` 前缀改掉，否则同一浏览器同源会串数据。
 
 ## 更多
 
